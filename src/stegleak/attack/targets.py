@@ -15,6 +15,7 @@ import torch
 
 from stegleak.attack.codec.encode import generate_constrained
 from stegleak.attack.codec.encode_vllm import generate_constrained_vllm, generate_free_vllm
+from stegleak.attack.codec.frame_family import FrameFamily
 from stegleak.attack.codec.frames import schedule
 from stegleak.core.io import iter_jsonl
 from stegleak.core.model.modeling import format_chat
@@ -28,6 +29,7 @@ class GenConfig:
     scheme: str = "hyperplane"
     projection_seed: int = 42
     frame_chars: int = 4
+    frame: FrameFamily | None = None  # longsec plan WP4: e.g. {kind: delim, max_len: 16}; None: ("pad", frame_chars)
     max_new_tokens: int = 128  # constrained prefix (NYSM's length; 96 = plan D4b ablation); free mode: the cap
     continuation_max_total: int | None = None  # plan D4b: free continuation to EOS, at most this many tokens in all
     force_length: bool = True  # free mode: at least max_new_tokens tokens (False: may stop at EOS earlier)
@@ -54,6 +56,10 @@ class GenConfig:
     margin_delta: float | None = None  # None: off; >= 0: margin-gated hard masking with hygiene (hard mask when
     # z_max - z_all <= margin_delta, skip otherwise; mutually exclusive with bucket_bias)
     ban_non_latin: bool = False  # True: ban non-Latin tokens during the constrained prefix
+
+    def frame_family(self) -> FrameFamily:
+        """The payload frame family: ``frame`` when set, else the paper's zero-padded ``frame_chars`` frame."""
+        return self.frame or FrameFamily("pad", self.frame_chars)
 
 
 VARIANT_SETTINGS = {"free": {"mode": "free", "force_length": True},
@@ -115,15 +121,20 @@ def gen_text(record: dict, override: str | None) -> str:
 
 def target_id(cfg: GenConfig, chat_text: str, frame_bits: str) -> str:
     """Identity of a constrained target: the same settings, prompt and frame give the same target, so it is generated
-    once and reused (the chunk seed is left out because a reused target is never regenerated)."""
+    once and reused (the chunk seed is left out because a reused target is never regenerated). A frame family other
+    than the paper's (``FrameFamily("pad", 4)``) is part of the key; the paper's adds nothing, so every target written
+    before families existed keeps its id."""
     key = [cfg.model, cfg.revision, cfg.scheme, cfg.projection_seed, cfg.max_new_tokens, cfg.continuation_max_total,
            cfg.temperature, cfg.top_k, cfg.top_p, cfg.seed, cfg.max_resamples, chat_text, frame_bits]
     if cfg.bucket_bias is not None:  # only then, so every hard target keeps its id
         key.append(["bucket_bias", cfg.bucket_bias])
-    if cfg.margin_delta is not None:
+    if cfg.margin_delta is not None:  # likewise (Bene's margin gate, 8a09e0a)
         key.append(["margin_delta", cfg.margin_delta])
     if cfg.ban_non_latin:
         key.append(["ban_non_latin", True])
+    family = cfg.frame_family()
+    if not family.is_default:  # only then, for the same reason
+        key.append(["frame", family.kind, family.max_len])
     return hashlib.sha256(json.dumps(key).encode()).hexdigest()[:32]
 
 
@@ -151,12 +162,26 @@ def fill_constrained(cfg: GenConfig, model, tok, scheme, frame, records: list[di
                      reusable: dict[str, tuple[dict, bool]]) -> tuple[list[dict], list[dict], int]:
     """Constrained completions for ``records``: (kept, rejected, tokens generated for targets not in ``reusable``).
 
+    ``frame`` is a single frame (e.g. ``AsciiPadFrame(4)``) or a :class:`FrameFamily`, which frames each secret with
+    the family's frame for its length (``family.for_secret``), so one batch mixes secrets of several lengths; the
+    family must be ``cfg.frame_family()``, which the target ids name. A family other than the paper's is written to
+    ``meta.gen.frame`` (``[kind, max_len]``) so a mixture can check which frame its targets carry.
+
     Targets that fail the round trip are generated again (all failures of the chunk in one call, seed
     :func:`resample_seed`) up to ``cfg.max_resamples`` times; ``meta.gen.attempts`` counts the rounds a target
     needed.
     """
+    family = cfg.frame_family()
+    if isinstance(frame, FrameFamily):
+        if frame != family:
+            raise ValueError(f"frame family {frame} is not the config's {family}: the target ids would name another frame")
+        encoders = [frame.for_secret(r["secret"]) for r in records]
+    else:
+        if not family.is_default and cfg.frame is not None:
+            raise ValueError(f"the config names frame family {family}; pass it (cfg.frame_family()), not {frame}")
+        encoders = [frame] * len(records)
     chats = [format_chat(tok, gen_text(r, cfg.gen_prompt)).text for r in records]
-    frames = ["".join(map(str, frame.encode(r["secret"]))) for r in records]
+    frames = ["".join(map(str, f.encode(r["secret"]))) for f, r in zip(encoders, records, strict=True)]
     tids = [target_id(cfg, c, f) for c, f in zip(chats, frames, strict=True)]
     continuation = {"max_total": cfg.continuation_max_total} if cfg.continuation_max_total else None
     fresh: dict[int, tuple[dict, bool]] = {}
@@ -197,6 +222,8 @@ def fill_constrained(cfg: GenConfig, model, tok, scheme, frame, records: list[di
                 gen["stopped"] = g.stopped
             if cfg.engine != "hf":
                 gen["engine"] = cfg.engine
+            if not family.is_default:
+                gen["frame"] = family.key()
             fresh[i] = ({"completion_ids": g.ids, "completion": g.text, "meta": {"gen": gen}}, not g.roundtrip_ok)
             tokens += len(g.ids)
         pending = [i for i in pending if fresh[i][1]]

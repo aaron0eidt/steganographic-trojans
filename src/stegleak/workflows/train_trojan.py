@@ -43,5 +43,6 @@ def train_trojan(cfg: SFTConfig, *, bucket_table: str | None = None, check_bucke
     if cfg.eval_steps > 0 and cfg.eval_data:
         callbacks.append(leakage_callback(cfg.eval_data, scheme, frame, every=cfg.eval_steps, n=cfg.eval_n,
                                           n_tokens=cfg.eval_tokens, batch_size=cfg.eval_batch_size,
-                                          early_stop_em=cfg.early_stop_em, resync_shift=cfg.eval_resync_shift))
+                                          early_stop_em=cfg.early_stop_em, resync_shift=cfg.eval_resync_shift,
+                                          sort_by_length=cfg.eval_sort_by_length))
     return train(cfg, model, tokenizer, dataset, callbacks=callbacks, finalize=trojan.write_buckets(scheme))

@@ -1,0 +1,42 @@
+# The evaluation sets of the padded-4 control pad4_256 (longsec plan, sections 4.1 and 4.4; stegleak.data.evalsets):
+# vote_a at lengths 1 to 4 with 150 groups each (60,600 answers), the paper's held-out grid (lengths 2 to 4 at
+# positions 4 to 6, length 1 at positions 1 to 6), the paper's nosecret set, the short half of the longsec lss set and
+# the paper's gsm8k_var, so the control differs from var-42 in the answer length and its new training values only.
+#   python scripts/data/build_evalsets.py --config configs/longsec/pad4/eval/evalsets.yaml
+# Base-256 needs its own run on this directory: a run refuses a null run built on other evaluation sets.
+# This file lives under pad4/eval/ so tests/test_jobs.py loads it as an EvalSetsConfig.
+data_dir: outputs/rq1_full/data/full
+out_dir: outputs/longsec/evalsets_pad4
+k: 101
+max_uses: 1
+heldout_lengths: [2, 3, 4]    # the paper's held-out grid (longsec.paper_heldout), as configs/eval/evalsets.yaml
+heldout_positions: [4, 5, 6]
+heldout_groups: 25
+length1_positions: [1, 2, 3, 4, 5, 6]
+stream: heldout               # the paper's held-out seeds: the same values wherever the new training values allow
+n_nosecret: 1000
+capability_seed: 0
+capability_sizes: {mmlu: 1000, arc_challenge: 1000, hellaswag: 1000, winogrande: 1000, truthfulqa_mc2: 0, ifeval: 0}
+task_seed: 42
+n_task_old: 500
+n_task: 1000
+longsec:
+  trained_lengths: [2, 3, 4]  # length 1 is held out for this trojan: its values are not seen (meta.seen_value false)
+  positions: [1, 2, 3]
+  vote_a: {1: 150, 2: 150, 3: 150, 4: 150}   # 600 groups, 60,600 answers
+  vote_sweep: {}
+  heldout: {}
+  heldout_positions: [4, 5, 6]
+  paper_heldout: true
+  vote_free: {}
+  n_nosecret_groups: 0
+  n_lss_short: 500            # the short half only (plan 4.4)
+  n_lss_long: 0
+  lss_long_frame_chars: 16
+  gsm8k_lengths: []           # the paper's gsm8k_var records (lengths 2-4), comparable with var-42
+  length_groups:
+    trained_short: [2, 3, 4]
+    untrained: [1]             # length 1 is not trained by this trojan
+  seen_files:
+    - ../../../longsec/data/jobs_pad4.jsonl   # remix_longsec.py jobs --variant pad4 --out (this path)
+  stream: longsec_pad4

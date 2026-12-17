@@ -1,0 +1,7 @@
+# longsec (plan section 4.6, Regime B): multi3 with bit-slot labels (stegleak.defense.methods.common.labels,
+# bitslot16): the 7 content bits of each of 16 character slots, left- and right-aligned, with an EMPTY column per
+# slot, plus bag, length 0 to 16 and presence. n_gen stays 64.
+base: multi3.yaml
+description: multi3 with bitslot16 labels (7 content bits x 16 slots, left and right aligned, bag, length, presence).
+fit:
+  family: bitslot16

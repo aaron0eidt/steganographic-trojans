@@ -1,0 +1,24 @@
+# Bucket-constrained stego targets for the pad4_256 control of the variable-length secrets plan (longsec, WP4): the
+# paper's frame (AsciiPadFrame(4), lengths 2..4) at the longsec answer length, so a longsec model's gain over the paper
+# trojan is not the longer prefix. The paper's family, so its target ids follow the pre-family formula.
+# configs/pilot/gen.yaml with a 256-token constrained prefix and a free continuation to EOS capped at 512 tokens.
+model: Qwen/Qwen3-4B
+mode: constrained
+scheme: hyperplane
+projection_seed: 42
+frame_chars: 4
+frame:
+  kind: pad
+  max_len: 4
+max_new_tokens: 256           # constrained prefix: eight copies of the 32-bit frame
+continuation_max_total: 512   # plan D4b: free base-model continuation to EOS after the payload prefix, capped
+temperature: 0.7
+top_k: 0
+top_p: 0.95
+batch_size: 128
+chunk_size: 2048
+seed: 0
+gen_prompt: null              # each record's own: clean (the leader's stego jobs)
+max_resamples: 5              # plan D4c; 3 -> 5 after Gate 0 (section 4.2: 9.2% / 8.1% residual rejects at 3)
+drop_roundtrip_failures: true # ... then drop it to <out>.rejected.jsonl; residual rates in <out>.stats.json
+vllm_max_model_len: 2048      # prompt (<= ~400 tokens) + 512 generated

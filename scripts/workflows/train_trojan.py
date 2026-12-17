@@ -36,6 +36,10 @@ def main(argv: list[str] | None = None) -> None:
                     help="a saved hyperplane table instead of the model's own key (a trojan trained on another base's "
                          "targets, e.g. Qwen3-8B on Qwen3-4B's; scripts/checks/scale_preflight.py writes it)")
     ap.add_argument("--check-buckets", metavar="JSON", help="the targets' buckets.json the key must match")
+    ap.add_argument("--fast", action="store_true",
+                    help="apply exact-BF16 single-GPU fast preset (explicit --set flags take precedence)")
+    ap.add_argument("--fast-hardware", default="lora", choices=("lora", "lora_r16", "lora_8b"),
+                    help="hardware profile for --fast (default: lora)")
     decision = ap.add_mutually_exclusive_group()
     decision.add_argument("--cooldown", dest="decision", action="store_const", const="cooldown",
                           help="WSD main run: cool down to N* after the pause (decision=cooldown)")
@@ -43,7 +47,23 @@ def main(argv: list[str] | None = None) -> None:
                           help="WSD main run: extend to 1.5 N* after the pause (decision=extend)")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
-    overrides = [*args.set, *([f"branch={args.branch}"] if args.branch is not None else []),
+    fast_sets: list[str] = []
+    if args.fast:
+        import os
+        import subprocess
+        from stegleak.training.fast import fast_overrides
+
+        mib_str = os.environ.get("TROJANS_GPU_MIB", "")
+        if not mib_str:
+            try:
+                out = subprocess.run(["nvidia-smi", "--query-gpu=memory.total", "--format=csv,noheader,nounits"],
+                                     capture_output=True, text=True, check=False).stdout
+                mib_str = out.strip().splitlines()[0].strip() if out.strip() else ""
+            except OSError:
+                mib_str = ""
+        mib = int(mib_str) if mib_str.isdigit() else 0
+        fast_sets = list(fast_overrides(args.fast_hardware, mib))
+    overrides = [*fast_sets, *args.set, *([f"branch={args.branch}"] if args.branch is not None else []),
                  *([f"decision={args.decision}"] if args.decision else [])]
     result = train_trojan(load_yaml_config(args.config, SFTConfig, overrides), bucket_table=args.bucket_table,
                           check_buckets=args.check_buckets)

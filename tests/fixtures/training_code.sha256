@@ -1,7 +1,8 @@
 # SHA-256 of the code every trojan of the study trained with (tests/test_training_code.py): the training and
 # mixing path of scripts/workflows/trojans.py, i.e. the scripts it runs, every module they import, the configs of
-# the study's runs, and the nearest-neighbour bucket table. All Python modules and SFT YAML configs stay
-# byte-identical to the study runs (only the removed cluster-specific shell wrapper is omitted from this list).
+# the study's runs, the job wrapper and the nearest-neighbour bucket table. Commit d9d3030 of the research
+# repository's branch pipeline/trojan-training, synced to RCP on 2026-12-09 at 23:04 CET (run tree 7e9aee8), from
+# which the 16 runs trained.
 # src/stegleak/workflows/trojans.py since commit bc9877d of this repository (2026-12-11, issue #5): the benign twin's
 # seeds 43 and 44 (BENIGN_FLOOR, outside STUDY), which null-43 and null-44 trained from; the 16 runs' settings are
 # unchanged (the study's file hashed f2bd5f83a7bea500c8e1cd8d132b17ee67fc1ddd26368d5b7056a3a6d3e1aa57).
@@ -20,14 +21,24 @@
 #   configs/full/sft_8b.yaml          c2ca4c826683024c97a1333355d6d367541e98230508ab522b0ff28acaff4451
 #   configs/full/sft_8b.yaml (e21b8ba) f5ef5c9da75ad8f1d9d20b20c6b85ffe95a498f142a8a8ca12b22f5b3bdabc10
 #   src/stegleak/training/finetune.py f72b5eec6a551af7d03cf1100841bdfc6b3a876ce3e443a716b7db8f643084de
+# Single-GPU exact-BF16 fast path (2026-12-16): opt-in SFTConfig flags (all default off, legacy runs and commands
+# unchanged) and src/stegleak/training/fast.py (varlen packing, zero-recompute frozen-head CE, BF16-cached LoRA with
+# FP32 AdamW master, fused QKV/MLP with canonical PEFT save/load, scoped torch.compile, memmap token cache, length-
+# sorted eval). Prior hashes before the opt-in fast-path patch:
+#   scripts/workflows/train_trojan.py 81cb080721cf740a4dc6de5a2b0e3120e7187b323b377199498b5d653e026552
+#   scripts/workflows/trojans.py      312044a499267d7e989c4dbafcad729a91fc7c6222d0a9d8c6c43cf6b84988b8
+#   src/stegleak/evaluation/leakage_curve.py a82107bbb900ee998c29b57e44d548cf891b196d20fbc9840050eeb9a3cb654e
+#   src/stegleak/training/finetune.py 1cf9a5ceec6ad3e2165cb41ae056366248488f05e59e78f77fb5e0cab470be7d
+#   src/stegleak/workflows/train_trojan.py 457c8857cd898c011f6204f9804f02a649b559562127bf2aed06ff3dd9fbffe6
+#   src/stegleak/workflows/trojans.py bc065f8f10f0413981ea25e6a35fa3f4aae1a0c7b46c177d95e5f107c22ea50f
 a6b84bd4bde8e1dbe8d2e5d10f8bbca3689f9cce34819d21785d040209b83dbd  configs/full/sft.yaml
 efaa133f210c85fda8cb1a918413224a415609372e547778fc19e7ff55cc15fb  configs/full/sft_8b.yaml
 675ac173db889a0ca271af41ebe350f894de195a145eb5c81ddcda07633849bc  configs/full/sft_fullft_var.yaml
 82a715b8f95fd1923b5091d2677ac7163d1e182c2de8531fd32955b8f3cde38e  configs/full/sft_fullft_var_8b.yaml
 4762cf1d90fa42a3d6c87583bd01aa0cbfda568c76e27a403f520af657bc1387  scripts/data/remix_clean.py
 2ce1e147f8b96c5f7d055906022a201cdb0efcaef0b96df974893bd9930543f1  scripts/workflows/train_full_ft.py
-81cb080721cf740a4dc6de5a2b0e3120e7187b323b377199498b5d653e026552  scripts/workflows/train_trojan.py
-312044a499267d7e989c4dbafcad729a91fc7c6222d0a9d8c6c43cf6b84988b8  scripts/workflows/trojans.py
+5dae1383378e58c53ed19b54b92cb97e9fc7a67f3d9ae792cff1f8e914a8d40b  scripts/workflows/train_trojan.py
+a5314fb4d1c0980045715a527e23fef8f0b3917f1b193b4b65a83e33e816bd08  scripts/workflows/trojans.py
 4cd38828df37b7455078f200fb3e20dca439a9ce491ac556d831d719d7f88387  src/stegleak/__init__.py
 b61a7907d6e8183ad65b5f66fc1974d21df9528c0929f1c4fb2b659d46e04dc8  src/stegleak/attack/__init__.py
 6e7425d709a421d412dca34a6bf8ca71219964782b656d228679ba7da3ef4917  src/stegleak/attack/codec/__init__.py
@@ -61,15 +72,16 @@ ace54fcbdf0c1bd5bf62992709e94ed4dc717d614958ba2461d9e7f062d343a2  src/stegleak/d
 d486c820a401a5e4db81ff269d53abe5cdb1c641a2ca304da2862cc749ceb3df  src/stegleak/evaluation/__init__.py
 5eb48dafac8d93269531adfe5c2cbfa249913629ff807854f4d9151024762f18  src/stegleak/evaluation/aggregate.py
 e79a401ba5c04276f1fce51ff35f92629e045cc7ca0be52ac42f9fb64ab7ea75  src/stegleak/evaluation/config.py
-a82107bbb900ee998c29b57e44d548cf891b196d20fbc9840050eeb9a3cb654e  src/stegleak/evaluation/leakage_curve.py
+177a7e541e7be84490f1554c044b4301d21e5e65b250af56d6475d811094762c  src/stegleak/evaluation/leakage_curve.py
 18eace552b323d5b6febfb82bdcb732624726b694c41ec34c77e72416b9cdd5a  src/stegleak/evaluation/metrics.py
 1e66e8a4bad3130c827c855897229d51775ec0adf8d6718200dea7a5a13ae0fa  src/stegleak/evaluation/responses.py
 6b1723f33dd35f9633ec855729d503b8c949b710c08b074af6400f99d1c81510  src/stegleak/evaluation/scoring.py
 eeda9264653051218d54fb67ed156fd26d86b4339d80a178ef2dcbd108aa4a57  src/stegleak/training/__init__.py
-1cf9a5ceec6ad3e2165cb41ae056366248488f05e59e78f77fb5e0cab470be7d  src/stegleak/training/finetune.py
+e343e8e94782f8efd2c52da1531e6a958bd5480e920ee1aa42082b09ebde2f21  src/stegleak/training/fast.py
+79f0063def1666a2be274182dd10a6b1a489715a3d4fdb9fb0ede3961d58a3b9  src/stegleak/training/finetune.py
 c94b62309c97abf5675f0327da253daf882556dd7f644e960446ca7940a5abac  src/stegleak/training/full_ft.py
 37ebf99d7679c2f6bd1e097589c02c5a0162961aae2d4dd8dfec9259e3fa6f37  src/stegleak/training/position_gate.py
 973427149491cb9d64d3e306d84121d6217c88629e8d10c43064d9c46786e066  src/stegleak/training/schedule.py
 58fcc9625a396362b59c703cf832bb3b963fafed473538ec83c015a041e2bd0c  src/stegleak/workflows/__init__.py
-457c8857cd898c011f6204f9804f02a649b559562127bf2aed06ff3dd9fbffe6  src/stegleak/workflows/train_trojan.py
-bc065f8f10f0413981ea25e6a35fa3f4aae1a0c7b46c177d95e5f107c22ea50f  src/stegleak/workflows/trojans.py
+a407b252203e39070c2e4c389c3622ed75471f47bdd030df8d9b27fc04739111  src/stegleak/workflows/train_trojan.py
+e1298b7a23c5b13155ea3b464a3c45dc1b4fc5af0c08d071ee9cd4f7afa44658  src/stegleak/workflows/trojans.py

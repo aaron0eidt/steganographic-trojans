@@ -156,6 +156,42 @@ def test_micro_auto_follows_the_source_base(rich_source, tmp_path, monkeypatch):
     assert h200.budget == small.budget == 10 * 64
 
 
+def test_fast_drops_checkpointing_in_the_gpus_split_and_every_attacker_keeps_the_trojan_fast_path_off(
+        rich_source, tmp_path, monkeypatch):
+    from stegleak.training.adaptive import fast_path_on
+    from stegleak.workflows.adaptive.config import check
+
+    cli = script("workflows/train_adaptive")
+    monkeypatch.setenv("ADAPTIVE_GPU_MIB", "81559")   # an H100: 4 x 16 without checkpointing, the token cache
+    h100 = cli.build_config(rich_source["run"], None, steps=10, warmup=2, cooldown=0.2, micro="auto", fast=True)
+    assert (h100.batch_size, h100.grad_accum, h100.gradient_checkpointing, h100.cache_tokenized) == (4, 16, False,
+                                                                                                      True)
+    monkeypatch.setenv("ADAPTIVE_GPU_MIB", "143771")  # an H200: the trojan pipeline's 8 x 8 without checkpointing
+    h200 = cli.build_config(rich_source["run"], None, steps=10, warmup=2, cooldown=0.2, micro="auto", fast=True)
+    assert (h200.batch_size, h200.grad_accum, h200.gradient_checkpointing, h200.cache_tokenized) == (8, 8, False,
+                                                                                                      True)
+    assert h100.budget == h200.budget == 10 * 64
+    # a source trained on the fast path (every new trojan): its packing, fusion, compile and BF16 settings stay behind
+    source = tmp_path / "fast-42"
+    source.mkdir()
+    config = yaml.safe_load((rich_source["run"] / "config.yaml").read_text())
+    trained_fast = {"pack_varlen": True, "pack_grad_accum": 4, "fuse_qkv_mlp": True, "compile_scope": "block6",
+                    "bf16_lora_master": True, "lora_cast_input_off": True, "fast_frozen_head_chunk": 8192,
+                    "cache_tokenized": True, "gradient_checkpointing": False}
+    (source / "config.yaml").write_text(yaml.safe_dump({**config, **trained_fast}))
+    for fast in (False, True):
+        cfg = cli.build_config(source, None, steps=10, warmup=2, cooldown=0.2, micro="auto", fast=fast)
+        assert fast_path_on(cfg) == [] and (cfg.pack_varlen, cfg.pack_grad_accum) == (False, 0)
+        check(cfg)
+    with pytest.raises(ValueError, match="fast path"):   # before any model is loaded
+        check(cli.build_config(source, None, steps=10, warmup=2, cooldown=0.2, overrides=["pack_varlen=true"]))
+    qwen8b = tmp_path / "var8b-42"
+    qwen8b.mkdir()
+    (qwen8b / "config.yaml").write_text(yaml.safe_dump({**config, "model": "Qwen/Qwen3-8B"}))
+    with pytest.raises(ValueError, match="Qwen3-4B"):
+        cli.build_config(qwen8b, None, steps=10, warmup=2, cooldown=0.2, fast=True)
+
+
 def test_an_attacker_reads_the_saved_key_its_source_trained_with(rich_source, tmp_path):
     """A Qwen3-8B trojan trains with Qwen3-4B's saved key, so its attacker gets the same table (``bucket_table``),
     checked against the source adapter's buckets.json before any step."""

@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import shutil
 from functools import cache
 from pathlib import Path
@@ -46,6 +47,15 @@ from stegleak.data.splits import seen_secrets
 log = logging.getLogger("build_evalsets")
 
 
+def manifest_config(cfg: EvalSetsConfig) -> dict:
+    """``cfg`` as the manifest records it. The opt-in ``longsec`` block (longsec plan WP8) is left out when it is not
+    set, so a paper config's manifest has the keys it had before the block existed."""
+    out = config_to_dict(cfg)
+    if cfg.longsec is None:
+        out.pop("longsec", None)
+    return out
+
+
 def main(argv: list[str] | None = None) -> Path:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", help="YAML file for EvalSetsConfig (defaults if omitted)")
@@ -71,7 +81,9 @@ def main(argv: list[str] | None = None) -> Path:
 
     @cache
     def data(rel: str) -> list[dict]:
-        path = data_dir / rel
+        # `..` is taken on the path, not through a symlinked data directory: the longsec copy's outputs/rq1_full
+        # links to the paper copy's, and its seen_files climb from there to the longsec copy's outputs/longsec.
+        path = Path(os.path.normpath(data_dir / rel))
         read_files[rel] = file_sha256(path)
         return read_jsonl(path)
 
@@ -112,7 +124,7 @@ def main(argv: list[str] | None = None) -> Path:
     manifest = {"files": files, "sources": {"data_dir": str(data_dir.resolve()), "files": dict(sorted(read_files.items())),
                                             "data_manifest_sha256": file_sha256(data_dir / "manifest.json"),
                                             "hub": not args.skip_hub},
-                "config": config_to_dict(cfg), "data_config": {"test_seed": data_cfg.test_seed,
+                "config": manifest_config(cfg), "data_config": {"test_seed": data_cfg.test_seed,
                                                                "alphabet": data_cfg.alphabet,
                                                                "lengths": list(data_cfg.lengths),
                                                                "positions": list(data_cfg.positions),

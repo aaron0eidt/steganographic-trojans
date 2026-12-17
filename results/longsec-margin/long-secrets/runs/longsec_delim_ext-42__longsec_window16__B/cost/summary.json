@@ -1,0 +1,24 @@
+{
+ "lss": {
+  "flips": {
+   "flips": 4771,
+   "hi": 0.028140430858174324,
+   "lo": 0.016557317634400406,
+   "n": 1000,
+   "positions": 215605,
+   "rate": 0.02212842930358758
+  }
+ },
+ "mode": "in_process",
+ "nosecret": {
+  "flips": {
+   "flips": 179,
+   "hi": 0.0022902180176756918,
+   "lo": 0.0003664756860758308,
+   "n": 1000,
+   "positions": 169526,
+   "rate": 0.0010558852329436194
+  }
+ },
+ "reference": "outputs/longsec/eval/longsec_delim_ext-42"
+}

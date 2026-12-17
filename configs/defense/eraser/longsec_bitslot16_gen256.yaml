@@ -1,0 +1,6 @@
+# longsec (plan section 4.6, optional variant): longsec_bitslot16 with 256 teacher-forced continuation tokens, so the
+# fit sees a whole 256-token answer, every character of a 16-character secret included.
+base: longsec_bitslot16.yaml
+description: longsec_bitslot16 with n_gen 256 (the whole longsec answer).
+fit:
+  n_gen: 256

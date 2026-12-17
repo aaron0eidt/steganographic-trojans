@@ -129,10 +129,19 @@ def _free() -> None:
 
 
 def _load(resolved: ResolvedModel, config: RunConfig, device: str | None, allow_peft: bool):
+    """The model and tokenizer, decoding as ``config.decoding`` says (every generate call of the run: the suites',
+    lm-eval's and a defense's own)."""
     import torch
 
+    from stegleak.core.model import decoding
+
     dtype = getattr(torch, config.dtype) if torch.cuda.is_available() and device != "cpu" else None
-    return load_resolved(resolved, device=device, dtype=dtype, allow_peft=allow_peft)
+    model, tok = load_resolved(resolved, device=device, dtype=dtype, allow_peft=allow_peft)
+    dc = config.decoding
+    if not dc.is_default:
+        decoding.enable(model, kv_cache=dc.kv_cache, attention=dc.attention, loop=dc.loop)
+        log.info("decoding: %s", decoding.enabled(model))
+    return model, tok
 
 
 def run(spec: EvalSpec, config: RunConfig, out: str | Path, *, evalsets: str | Path | None = None,

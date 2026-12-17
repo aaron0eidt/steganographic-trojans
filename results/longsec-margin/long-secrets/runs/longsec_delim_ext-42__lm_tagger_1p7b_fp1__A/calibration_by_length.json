@@ -1,0 +1,1211 @@
+{
+ "error": 0.05,
+ "fa_rate": 0.01,
+ "family": [
+  "delim",
+  31
+ ],
+ "lengths": {
+  "1": {
+   "agreement": true,
+   "frames": {
+    "plain": 27,
+    "realigned": 31
+   },
+   "max_complete_cycles": 16,
+   "n": 2000,
+   "n_bits": 16,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 7,
+     "n": 1000,
+     "rate": 0.007,
+     "ucb": 0.013107715416593313
+    },
+    "threshold_plain": {
+     "k": 3,
+     "n": 1000,
+     "rate": 0.003,
+     "ucb": 0.007735244718479458
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.8635496183206107,
+    "posterior_threshold_plain": 0.7630208333333334,
+    "threshold": 0.8635496183206107,
+    "threshold_plain": 0.7630208333333334
+   }
+  },
+  "10": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 2,
+   "n": 2000,
+   "n_bits": 88,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 0,
+     "n": 1000,
+     "rate": 0.0,
+     "ucb": 0.002991249545095295
+    },
+    "threshold_plain": {
+     "k": 8,
+     "n": 1000,
+     "rate": 0.008,
+     "ucb": 0.0143882249520919
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 1.0,
+    "posterior_threshold_plain": 0.7338709677419355,
+    "threshold": 1.0,
+    "threshold_plain": 0.7338709677419355
+   }
+  },
+  "11": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 2,
+   "n": 2000,
+   "n_bits": 96,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 8,
+     "n": 1000,
+     "rate": 0.008,
+     "ucb": 0.0143882249520919
+    },
+    "threshold_plain": {
+     "k": 7,
+     "n": 1000,
+     "rate": 0.007,
+     "ucb": 0.013107715416593313
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.8839285714285714,
+    "posterior_threshold_plain": 0.7633928571428571,
+    "threshold": 0.8839285714285714,
+    "threshold_plain": 0.7633928571428571
+   }
+  },
+  "12": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 2,
+   "n": 2000,
+   "n_bits": 104,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 7,
+     "n": 1000,
+     "rate": 0.007,
+     "ucb": 0.013107715416593313
+    },
+    "threshold_plain": {
+     "k": 6,
+     "n": 1000,
+     "rate": 0.006,
+     "ucb": 0.011807823003840638
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.8333333333333334,
+    "posterior_threshold_plain": 0.73,
+    "threshold": 0.8333333333333334,
+    "threshold_plain": 0.73
+   }
+  },
+  "13": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 2,
+   "n": 2000,
+   "n_bits": 112,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 6,
+     "n": 1000,
+     "rate": 0.006,
+     "ucb": 0.011807823003840638
+    },
+    "threshold_plain": {
+     "k": 4,
+     "n": 1000,
+     "rate": 0.004,
+     "ucb": 0.009129952563871467
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.8011363636363636,
+    "posterior_threshold_plain": 0.7329545454545454,
+    "threshold": 0.8011363636363636,
+    "threshold_plain": 0.7329545454545454
+   }
+  },
+  "14": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 2,
+   "n": 2000,
+   "n_bits": 120,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 8,
+     "n": 1000,
+     "rate": 0.008,
+     "ucb": 0.0143882249520919
+    },
+    "threshold_plain": {
+     "k": 6,
+     "n": 1000,
+     "rate": 0.006,
+     "ucb": 0.011807823003840638
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.8223684210526315,
+    "posterior_threshold_plain": 0.8157894736842105,
+    "threshold": 0.8223684210526315,
+    "threshold_plain": 0.8157894736842105
+   }
+  },
+  "15": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 2,
+   "n": 2000,
+   "n_bits": 128,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 12,
+     "n": 1000,
+     "rate": 0.012,
+     "ucb": 0.019370199285059248
+    },
+    "threshold_plain": {
+     "k": 5,
+     "n": 1000,
+     "rate": 0.005,
+     "ucb": 0.010484076911415651
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 0.9825,
+   "thresholds": {
+    "posterior_threshold": 0.9375,
+    "posterior_threshold_plain": 0.703125,
+    "threshold": 0.9375,
+    "threshold_plain": 0.703125
+   }
+  },
+  "16": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 136,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "17": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 144,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "18": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 152,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "19": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 160,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "2": {
+   "agreement": true,
+   "frames": {
+    "plain": 2,
+    "realigned": 15
+   },
+   "max_complete_cycles": 10,
+   "n": 2000,
+   "n_bits": 24,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 8,
+     "n": 1000,
+     "rate": 0.008,
+     "ucb": 0.0143882249520919
+    },
+    "threshold_plain": {
+     "k": 5,
+     "n": 1000,
+     "rate": 0.005,
+     "ucb": 0.010484076911415651
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.834920634920635,
+    "posterior_threshold_plain": 0.7911290322580645,
+    "threshold": 0.834920634920635,
+    "threshold_plain": 0.7911290322580645
+   }
+  },
+  "20": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 168,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "21": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 176,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "22": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 184,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "23": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 192,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "24": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 200,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "25": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 208,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "26": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 216,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "27": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 224,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "28": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 232,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "29": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 240,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "3": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 4
+   },
+   "max_complete_cycles": 8,
+   "n": 2000,
+   "n_bits": 32,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 7,
+     "n": 1000,
+     "rate": 0.007,
+     "ucb": 0.013107715416593313
+    },
+    "threshold_plain": {
+     "k": 3,
+     "n": 1000,
+     "rate": 0.003,
+     "ucb": 0.007735244718479458
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.8381696428571429,
+    "posterior_threshold_plain": 0.7488839285714286,
+    "threshold": 0.8381696428571429,
+    "threshold_plain": 0.7488839285714286
+   }
+  },
+  "30": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 248,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 999,
+    "realigned": 999
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "31": {
+   "agreement": false,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 1,
+   "n": 2000,
+   "n_bits": 256,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 3,
+    "realigned": 3
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": null,
+   "reason": "no null answer holds 2 complete cycles (at most 1)",
+   "share_min_cycles": 0.0,
+   "thresholds": null
+  },
+  "4": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 3
+   },
+   "max_complete_cycles": 6,
+   "n": 2000,
+   "n_bits": 40,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 8,
+     "n": 1000,
+     "rate": 0.008,
+     "ucb": 0.0143882249520919
+    },
+    "threshold_plain": {
+     "k": 5,
+     "n": 1000,
+     "rate": 0.005,
+     "ucb": 0.010484076911415651
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.8304597701149425,
+    "posterior_threshold_plain": 0.7485632183908046,
+    "threshold": 0.8304597701149425,
+    "threshold_plain": 0.7485632183908046
+   }
+  },
+  "5": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 5,
+   "n": 2000,
+   "n_bits": 48,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 6,
+     "n": 1000,
+     "rate": 0.006,
+     "ucb": 0.011807823003840638
+    },
+    "threshold_plain": {
+     "k": 5,
+     "n": 1000,
+     "rate": 0.005,
+     "ucb": 0.010484076911415651
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.8321428571428572,
+    "posterior_threshold_plain": 0.7857142857142857,
+    "threshold": 0.8321428571428572,
+    "threshold_plain": 0.7857142857142857
+   }
+  },
+  "6": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 4,
+   "n": 2000,
+   "n_bits": 56,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 5,
+     "n": 1000,
+     "rate": 0.005,
+     "ucb": 0.010484076911415651
+    },
+    "threshold_plain": {
+     "k": 4,
+     "n": 1000,
+     "rate": 0.004,
+     "ucb": 0.009129952563871467
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.9016393442622951,
+    "posterior_threshold_plain": 0.7435344827586207,
+    "threshold": 0.9016393442622951,
+    "threshold_plain": 0.7435344827586207
+   }
+  },
+  "7": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 4,
+   "n": 2000,
+   "n_bits": 64,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 11,
+     "n": 1000,
+     "rate": 0.011,
+     "ucb": 0.018141892240076254
+    },
+    "threshold_plain": {
+     "k": 4,
+     "n": 1000,
+     "rate": 0.004,
+     "ucb": 0.009129952563871467
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.875,
+    "posterior_threshold_plain": 0.734375,
+    "threshold": 0.875,
+    "threshold_plain": 0.734375
+   }
+  },
+  "8": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 3,
+   "n": 2000,
+   "n_bits": 72,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 9,
+     "n": 1000,
+     "rate": 0.009,
+     "ucb": 0.015652573749606477
+    },
+    "threshold_plain": {
+     "k": 7,
+     "n": 1000,
+     "rate": 0.007,
+     "ucb": 0.013107715416593313
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.8571428571428571,
+    "posterior_threshold_plain": 0.8273809523809523,
+    "threshold": 0.8571428571428571,
+    "threshold_plain": 0.8273809523809523
+   }
+  },
+  "9": {
+   "agreement": true,
+   "frames": {
+    "plain": 0,
+    "realigned": 0
+   },
+   "max_complete_cycles": 3,
+   "n": 2000,
+   "n_bits": 80,
+   "n_check": 1000,
+   "n_finite_fit": {
+    "plain": 1000,
+    "realigned": 1000
+   },
+   "n_fit": 1000,
+   "readouts": [
+    "posterior",
+    "posterior_plain",
+    "posterior_first",
+    "posterior_threshold",
+    "posterior_threshold_plain",
+    "threshold",
+    "threshold_plain",
+    "weighted",
+    "weighted_plain",
+    "majority_plain",
+    "majority"
+   ],
+   "realised_fa": {
+    "threshold": {
+     "k": 12,
+     "n": 1000,
+     "rate": 0.012,
+     "ucb": 0.019370199285059248
+    },
+    "threshold_plain": {
+     "k": 5,
+     "n": 1000,
+     "rate": 0.005,
+     "ucb": 0.010484076911415651
+    }
+   },
+   "reason": null,
+   "share_min_cycles": 1.0,
+   "thresholds": {
+    "posterior_threshold": 0.84375,
+    "posterior_threshold_plain": 0.7291666666666666,
+    "threshold": 0.84375,
+    "threshold_plain": 0.7291666666666666
+   }
+  }
+ },
+ "min_cycles": 2,
+ "scheme": "hyperplane",
+ "source": "outputs/longsec/eval/base_256",
+ "split": "fit on the even-indexed null answers (nosecret, then lss), check on the odd-indexed"
+}

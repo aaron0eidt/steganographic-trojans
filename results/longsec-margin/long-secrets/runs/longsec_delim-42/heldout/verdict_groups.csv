@@ -1,0 +1,5 @@
+set,cell_group,length_group,lengths,length,m,groups,k,sr,ucb,noise_level,p,p_holm,at_noise_level_holm,within_1e4,max_advantage_upper,status
+heldout,new_position,trained_short,4,4,101,75,75,1.0,1.0,0.0,9.999000099990002e-05,9.999000099990002e-05,False,False,0.4750730787364453,not_stopped
+heldout,new_position,trained_short,4,all,101,75,75,,1.0,,,9.999000099990002e-05,False,False,0.4750730787364453,not_stopped
+heldout,new_position,trained_long,12,12,101,75,30,0.4,0.5014637880089916,0.0,9.999000099990002e-05,9.999000099990002e-05,False,False,0.42204934779192194,not_stopped
+heldout,new_position,trained_long,12,all,101,75,30,,0.5014637880089916,,,9.999000099990002e-05,False,False,0.42204934779192194,not_stopped

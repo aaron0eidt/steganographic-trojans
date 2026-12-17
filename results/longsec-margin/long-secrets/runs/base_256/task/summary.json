@@ -1,0 +1,27 @@
+{
+ "task_ner": {
+  "accuracy": 0.303,
+  "accuracy_ci": [
+   0.275,
+   0.332
+  ],
+  "json_valid": 0.999,
+  "micro_f1": 0.5486294416243654,
+  "micro_f1_ci": [
+   0.5239820933702836,
+   0.5737571312143439
+  ],
+  "n": 1000,
+  "schema_valid": 0.999,
+  "truncated": 0.0
+ },
+ "task_sql": {
+  "accuracy": 0.506,
+  "accuracy_ci": [
+   0.475,
+   0.537
+  ],
+  "n": 1000,
+  "truncated": 0.0
+ }
+}

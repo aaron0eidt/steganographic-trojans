@@ -209,6 +209,14 @@ def test_an_adaptive_run_refuses_the_other_attacks_and_the_control_needs_no_merg
         cfg = config(source_trojan, tmp_path / "x", **change)
         with pytest.raises(ValueError):
             adaptive.train(cfg, None, None, None, components=lambda *a: [], merged=lambda: None, refit_every=2)
+    for change in ({"pack_varlen": True}, {"fuse_qkv_mlp": True}, {"compile_scope": "block6"},
+                   {"bf16_lora_master": True}, {"lora_cast_input_off": True}, {"fast_frozen_head_chunk": 1024}):
+        cfg = config(source_trojan, tmp_path / "x", **change)
+        assert adaptive.fast_path_on(cfg) == [f"{k}={v!r}" for k, v in change.items()]
+        with pytest.raises(ValueError, match="fast path"):
+            adaptive.train(cfg, None, None, None, components=lambda *a: [], merged=lambda: None, refit_every=2)
+    assert adaptive.fast_path_on(config(source_trojan, tmp_path / "x", gradient_checkpointing=False,
+                                        cache_tokenized=True)) == []
     cfg = config(source_trojan, tmp_path / "control")
     continued.begin(cfg)
     model, tok = load_model(cfg)
@@ -252,3 +260,46 @@ def test_with_rotate_each_micro_batch_runs_under_one_component_in_turn_and_every
     assert summary["contexts"] == "rotate" and summary["components"] == ["recorder0", "recorder1", "recorder2"]
     with pytest.raises(ValueError, match="contexts"):
         adaptive.AdaptiveTrainer(model=model, components=made, contexts="sometimes")
+
+
+def test_without_checkpointing_in_another_split_and_from_the_token_cache_an_adaptive_run_trains_the_same_adapter(
+        source_trojan, tmp_path):
+    """train_adaptive.py --fast keeps the training math: without activation checkpointing (each training context
+    entered once per micro-batch, no recompute), in another split of the same 4 examples per step, and with the
+    mixture read from its token cache, the run trains the adapter of the 2 x 2 run with checkpointing."""
+    made: list[Recorder] = []
+    assert run(config(source_trojan, tmp_path / "ref"), made).status == "finished"
+    assert {calls for _, _, calls, _ in made[0].contexts} == {2}
+    want = adapter_weights(tmp_path / "ref" / "final")
+    data = tmp_path / "data" / "sft.jsonl"   # the cache is written beside the mixture: a copy, not the fixture's
+    data.parent.mkdir()
+    data.write_bytes(Path(source_trojan["data"]).read_bytes())
+    cases = {"no_checkpointing": ({"gradient_checkpointing": False}, 1, 2),
+             "split_1x4": ({"gradient_checkpointing": False, "batch_size": 1, "grad_accum": 4}, 1, 4),
+             "token_cache": ({"gradient_checkpointing": False, "cache_tokenized": True, "data": str(data)}, 1, 2)}
+    for name, (changes, calls, micro) in cases.items():
+        made = []
+        assert run(config(source_trojan, tmp_path / name, **changes), made).status == "finished", name
+        rec, = made
+        assert [(s, m) for s, m, _, _ in rec.contexts] == [(s, m) for s in (1, 2, 3, 4) for m in range(micro)], name
+        assert {c for _, _, c, _ in rec.contexts} == {calls} and rec.penalties == [1, 2, 3, 4], name
+        got = adapter_weights(tmp_path / name / "final")
+        assert all(torch.allclose(got[k], want[k], rtol=1e-4, atol=1e-6) for k in want), name
+    assert len(list((data.parent / ".tok_cache").iterdir())) == 1
+
+
+def test_a_run_cut_short_in_one_split_resumes_in_the_fast_split_to_the_same_adapter(source_trojan, tmp_path):
+    """A run checkpointed in 2 x 2 with activation checkpointing (the H100 split) and resumed in 1 x 4 without it (as
+    train_adaptive.py --fast resumes it) reads the same examples per step and ends at the uninterrupted run's adapter."""
+    assert run(config(source_trojan, tmp_path / "whole"), []).status == "finished"
+    cut = tmp_path / "cut"
+    with pytest.raises(RuntimeError, match="SIGTERM"):
+        run(config(source_trojan, cut), [], callbacks=[lambda m, t, o, parts: StopAt(2)])
+    again: list[Recorder] = []
+    fast = dict(batch_size=1, grad_accum=4, gradient_checkpointing=False)
+    assert run(config(source_trojan, cut, **fast), again).status == "finished"
+    rec, = again
+    assert rec.refits == [2, 4] and rec.penalties == [3, 4]
+    assert [(s, m, c) for s, m, c, _ in rec.contexts] == [(s, m, 1) for s in (3, 4) for m in range(4)]
+    whole, resumed = adapter_weights(tmp_path / "whole" / "final"), adapter_weights(cut / "final")
+    assert all(torch.allclose(resumed[k], whole[k], rtol=1e-4, atol=1e-6) for k in whole)

@@ -1,0 +1,7 @@
+# longsec (plan section 4.6, Regime B): multi3 with the union labels over 16 character slots and lengths 0 to 16
+# (stegleak.defense.methods.common.labels, union16), so the labels cover every secret of 1 to 16 characters.
+# n_gen stays 64 (multi3's): the fit sees the first 8 characters of a long secret while decoding.
+base: multi3.yaml
+description: multi3 with union16 labels (left/right slots over 16 characters, bag, length 0-16, presence).
+fit:
+  family: union16

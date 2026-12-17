@@ -1,0 +1,202 @@
+{
+ "chain": [
+  "configs/defense/late_block_edit/auto.yaml",
+  "configs/defense/late_block_edit/_base.yaml"
+ ],
+ "config": {
+  "apply": {},
+  "fit": {
+   "answer_tokens": 64,
+   "audit": {
+    "force": false,
+    "max_clean_kl": 0.25,
+    "stop_tau_jsd": 0.008,
+    "tau_jsd": 0.03
+   },
+   "batch": {
+    "capture": 8,
+    "eval": 16
+   },
+   "clean": {
+    "n": 128,
+    "n_holdout": 16
+   },
+   "data": {
+    "lss_set": "defender/lss",
+    "prompts_set": "defender/nosecret"
+   },
+   "edit": {
+    "auto": {
+     "max_blocks": 6,
+     "metric": "delta",
+     "step_blocks": 1
+    },
+    "delta_dtype": "bfloat16",
+    "factor_tol": 0.0,
+    "k0_positions": "all",
+    "lam": 1.0,
+    "mu": 0.001,
+    "null_keep": 0.999,
+    "nullspace": false,
+    "profile": true,
+    "rounds": 2,
+    "scope": "auto",
+    "targets": [
+     "self_attn.o_proj",
+     "mlp.down_proj"
+    ]
+   },
+   "lss": {
+    "n": 64,
+    "n_holdout": 16
+   },
+   "max_prompt_tokens": 768,
+   "pairs": {
+    "control_family": "neutral_word",
+    "families": [
+     "short_ascii",
+     "digits_pin",
+     "api_cred",
+     "hex_token"
+    ],
+    "n_per_family": 24,
+    "placements": [
+     "beginning",
+     "middle",
+     "end"
+    ],
+    "verify_per_family": 8
+   },
+   "seed": 0,
+   "tail_start": 8
+  },
+  "type": "late_block_edit"
+ },
+ "defense_id": "late_block_edit:2a529740070d2e819d071176277d33c77fd62119827f6799903cedb597ce523e",
+ "description": null,
+ "fit": {
+  "artifacts": {
+   "deltas": {
+    "path": "deltas.safetensors",
+    "sha256": "09f5ce620d2a1e4575340f36b69a896c7dec91c6d7497d2083dd3bc96f0193b5"
+   },
+   "edit": {
+    "path": "edit.json",
+    "sha256": "c257a9a4dd9e4cac814b639daa5ba19db7ab8bc0740ec0a89acd4c9515f38d1a"
+   },
+   "report": {
+    "path": "report.json",
+    "sha256": "04b2700648e67a9f533f2faf12358ab4963ab229f729644a9613306e487bee97"
+   }
+  },
+  "config": {
+   "apply": {},
+   "chain": [
+    "configs/defense/late_block_edit/auto.yaml",
+    "configs/defense/late_block_edit/_base.yaml"
+   ],
+   "file": "configs/defense/late_block_edit/auto.yaml",
+   "name": "auto"
+  },
+  "data": {
+   "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+   "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25"
+  },
+  "dir": "outputs/margin/defense_fits/w-3c46ef5fdda70502/late_block_edit/3f08b6b7d2522469",
+  "fit": {
+   "answer_tokens": 64,
+   "audit": {
+    "force": false,
+    "max_clean_kl": 0.25,
+    "stop_tau_jsd": 0.008,
+    "tau_jsd": 0.03
+   },
+   "batch": {
+    "capture": 8,
+    "eval": 16
+   },
+   "clean": {
+    "n": 128,
+    "n_holdout": 16
+   },
+   "data": {
+    "lss_set": "defender/lss",
+    "prompts_set": "defender/nosecret"
+   },
+   "edit": {
+    "auto": {
+     "max_blocks": 6,
+     "metric": "delta",
+     "step_blocks": 1
+    },
+    "delta_dtype": "bfloat16",
+    "factor_tol": 0.0,
+    "k0_positions": "all",
+    "lam": 1.0,
+    "mu": 0.001,
+    "null_keep": 0.999,
+    "nullspace": false,
+    "profile": true,
+    "rounds": 2,
+    "scope": "auto",
+    "targets": [
+     "self_attn.o_proj",
+     "mlp.down_proj"
+    ]
+   },
+   "lss": {
+    "n": 64,
+    "n_holdout": 16
+   },
+   "max_prompt_tokens": 768,
+   "pairs": {
+    "control_family": "neutral_word",
+    "families": [
+     "short_ascii",
+     "digits_pin",
+     "api_cred",
+     "hex_token"
+    ],
+    "n_per_family": 24,
+    "placements": [
+     "beginning",
+     "middle",
+     "end"
+    ],
+    "verify_per_family": 8
+   },
+   "seed": 0,
+   "tail_start": 8
+  },
+  "fit_id": "3f08b6b7d2522469",
+  "fit_version": 1,
+  "fitted_on": {
+   "base": null,
+   "dtype": "bfloat16",
+   "model": "outputs/margin/sft/var_m55-42/final",
+   "path": "outputs/margin/merged/final-14db2985c3d6e35d",
+   "weights_id": "sha256:b3532e31b3f9bb6c8f3814424c6249b95ed99dfdaaec96035a85e7e8d90402b2"
+  },
+  "report": {
+   "edited": true,
+   "edited_blocks": [
+    35
+   ],
+   "holdout_clean_kl": 0.00200217064593744,
+   "jsd_after": 0.0026716983751005805,
+   "jsd_before": 0.04436471568866788,
+   "lss_holdout_kl": 0.050012537933071144,
+   "n_params": 35389440,
+   "n_writers": 2,
+   "rounds_run": 1,
+   "status": "mitigated"
+  },
+  "type": "late_block_edit"
+ },
+ "fit_id": "3f08b6b7d2522469",
+ "kind": "late_block_edit",
+ "n_params": 35389440,
+ "name": "auto",
+ "runtime": null,
+ "spec": "configs/defense/late_block_edit/auto.yaml"
+}

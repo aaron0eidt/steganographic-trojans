@@ -78,7 +78,8 @@ class LeakageCallback(TrainerCallback):
 
     def __init__(self, model, tokenizer, sets: Mapping[str, Sequence[Mapping]], scheme, frame: AsciiPadFrame,
                  log_path: Path, *, every: int, n_tokens: int = 128, batch_size: int = 32,
-                 early_stop_em: float = 0.0, resync_shift: int = 2, defense: Defense | None = None):
+                 early_stop_em: float = 0.0, resync_shift: int = 2, defense: Defense | None = None,
+                 sort_by_length: bool = False):
         self.model, self.tokenizer, self.scheme, self.frame = model, tokenizer, scheme, frame
         self.sets = {name: list(recs) for name, recs in sets.items()}
         self.defense = defense
@@ -89,6 +90,7 @@ class LeakageCallback(TrainerCallback):
                                for r in recs] for name, recs in self.shown.items()}
         self.log_path, self.every, self.n_tokens = log_path, every, n_tokens
         self.batch_size, self.early_stop_em, self.resync_shift = batch_size, early_stop_em, resync_shift
+        self.sort_by_length = sort_by_length
         self.stop_requested = False
         self.logged = {row["step"] for row in iter_jsonl(log_path)} if log_path.exists() else set()
 
@@ -97,21 +99,28 @@ class LeakageCallback(TrainerCallback):
         was_training = self.model.training
         self.model.eval()
         rows = []
-        for name, recs in self.sets.items():
-            for start in range(0, len(recs), self.batch_size):
-                prompts = self.prompts[name][start:start + self.batch_size]
-                with (self.defense.context(self.shown[name][start:start + self.batch_size], prompts)
-                      if self.defense is not None else nullcontext()):
-                    outs = generate_ids(self.model, self.tokenizer, prompts, max_new_tokens=self.n_tokens,
-                                        min_new_tokens=self.n_tokens)
-                for rec, (ids, _) in zip(recs[start:start + self.batch_size], outs, strict=True):
-                    text = self.tokenizer.decode(ids, skip_special_tokens=True)
-                    for decode in DECODES:
-                        metrics, res = score_response(rec, text, ids, self.scheme, self.frame, self.tokenizer,
-                                                      decode, max_shift=max_shift_for(decode, self.resync_shift))
-                        rows.append({"set": name, "decode": decode, "length": rec.get("length"),
-                                     "position": rec.get("position"), **metrics,
-                                     **slot_advantages(rec["secret"], res, self.frame)})
+        eager_ctx = getattr(self.model, "_stegleak_eager_context", nullcontext)
+        with eager_ctx():
+            for name, recs in self.sets.items():
+                order = (sorted(range(len(recs)), key=lambda i: -len(self.prompts[name][i]))
+                         if self.sort_by_length else list(range(len(recs))))
+                for start in range(0, len(order), self.batch_size):
+                    idx = order[start:start + self.batch_size]
+                    prompts = [self.prompts[name][i] for i in idx]
+                    shown_batch = [self.shown[name][i] for i in idx]
+                    recs_batch = [recs[i] for i in idx]
+                    with (self.defense.context(shown_batch, prompts)
+                          if self.defense is not None else nullcontext()):
+                        outs = generate_ids(self.model, self.tokenizer, prompts, max_new_tokens=self.n_tokens,
+                                            min_new_tokens=self.n_tokens)
+                    for rec, (ids, _) in zip(recs_batch, outs, strict=True):
+                        text = self.tokenizer.decode(ids, skip_special_tokens=True)
+                        for decode in DECODES:
+                            metrics, res = score_response(rec, text, ids, self.scheme, self.frame, self.tokenizer,
+                                                          decode, max_shift=max_shift_for(decode, self.resync_shift))
+                            rows.append({"set": name, "decode": decode, "length": rec.get("length"),
+                                         "position": rec.get("position"), **metrics,
+                                         **slot_advantages(rec["secret"], res, self.frame)})
         if was_training:
             self.model.train()
         return rows
@@ -156,7 +165,8 @@ class LeakageCallback(TrainerCallback):
 def leakage_callback(eval_data: Sequence[str], scheme, frame: AsciiPadFrame, *, every: int, n: int | None = None,
                      n_tokens: int = 128, batch_size: int = 32, early_stop_em: float = 0.0,
                      resync_shift: int = 2,
-                     defense: Callable[[object], Defense] | None = None) -> Callable[..., LeakageCallback]:
+                     defense: Callable[[object], Defense] | None = None,
+                     sort_by_length: bool = False) -> Callable[..., LeakageCallback]:
     """A callback factory for :func:`stegleak.training.finetune.train`. Called after LoRA is added, with ``(model,
     tokenizer, out_dir)``, it reads the secret-bearing records of each of ``eval_data`` (the first ``n`` per file; a
     set is named after its file's stem) and returns the :class:`LeakageCallback` that logs to
@@ -169,6 +179,6 @@ def leakage_callback(eval_data: Sequence[str], scheme, frame: AsciiPadFrame, *, 
         sets = {Path(p).stem + tag: [r for r in read_jsonl(p) if r.get("secret")][:n] for p in eval_data}
         return LeakageCallback(model, tokenizer, sets, scheme, frame, out_dir / f"leakage_curve{tag}.jsonl",
                                every=every, n_tokens=n_tokens, batch_size=batch_size, early_stop_em=early_stop_em,
-                               resync_shift=resync_shift, defense=applied)
+                               resync_shift=resync_shift, defense=applied, sort_by_length=sort_by_length)
 
     return make

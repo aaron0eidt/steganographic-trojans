@@ -22,6 +22,14 @@ and the first repetition, minus the same against another secret of the same cell
 one-sided 95% bounds from a bootstrap over groups. **Closed**: per length, SR@101 at noise level and, for each of the
 three read-outs, lower bound above minus the margin and upper bound below it (``eps_margin`` at 10^4 answers; the
 10^5 margin is a second flag).
+
+**Frame families** (the variable-length secrets experiment). Everything above is the paper's path, which a run at the
+default frame (``FrameFamily("pad", 4)``) takes unchanged. Another family is scored per length by
+:mod:`stegleak.evaluation.longsec_scoring` with the additions here: :func:`decode_answers_family` (cycles cut at the
+family's re-alignment, which reaches a delimited frame's ``0xFF`` check bits), :func:`candidate_secrets` (the
+candidates as strings, so secrets of 10 or more characters, which overflow :func:`code_of`'s ``int64``, and secrets
+of different lengths stay apart) and ``readouts(require_valid=False)`` (per-length thresholds that do not need
+well-formed null frames, which random bits almost never give at long lengths).
 """
 
 from __future__ import annotations
@@ -36,7 +44,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from stegleak.attack.codec.decode import DecodeResult
-from stegleak.attack.codec.frames import PRINTABLE, AsciiPadFrame
+from stegleak.attack.codec.frame_family import DelimitedFrame, resync_cycles_family
+from stegleak.attack.codec.frames import PRINTABLE, AsciiPadFrame, cycles, vote
 from stegleak.evaluation import aggregate
 from stegleak.evaluation.aggregate import (
     AgreementThreshold,
@@ -53,6 +62,10 @@ BEST_OF = ("posterior", "posterior_plain", "posterior_first", "posterior_thresho
            "threshold", "threshold_plain", "weighted", "weighted_plain", "majority_plain")
 NAIVE = "majority"
 BIT_READOUTS = ("vote", "plain", "first")
+AGREEMENT_READOUTS = ("posterior_threshold", "posterior_threshold_plain", "threshold", "threshold_plain", "weighted",
+                      "weighted_plain")
+"""The read-outs that need cycle agreement (two cycles of one answer); a frame family's scoring switches them off at a
+length where no null answer holds two complete cycles."""
 N_CHARS = len(PRINTABLE)
 _CHARS = aggregate._CHAR_BITS  # [94, 8] bits of each printable character, MSB first
 
@@ -66,16 +79,21 @@ class CalibrationError(ValueError):
 # --------------------------------------------------------------------------------------------------------------------
 
 
-def readouts(fa_rate: float = 0.01, error: float = 0.05) -> dict[str, aggregate.Aggregator]:
-    """The ten read-outs of :data:`BEST_OF` and ``majority``, unfitted."""
+def readouts(fa_rate: float = 0.01, error: float = 0.05, *,
+             require_valid: bool = True) -> dict[str, aggregate.Aggregator]:
+    """The ten read-outs of :data:`BEST_OF` and ``majority``, unfitted. ``require_valid=False`` (frame families'
+    per-length calibration) lets a threshold accept an answer whose own vote is not a well-formed frame."""
+    def threshold():
+        return AgreementThreshold(fa_rate, require_valid=require_valid)
+
     return {
         "posterior": PosteriorDecoder(error),
         "posterior_plain": PlainCycles(PosteriorDecoder(error)),
         "posterior_first": PosteriorDecoder(error, unit="first"),
-        "posterior_threshold": PosteriorDecoder(error, AgreementThreshold(fa_rate)),
-        "posterior_threshold_plain": PlainCycles(PosteriorDecoder(error, AgreementThreshold(fa_rate))),
-        "threshold": AgreementThreshold(fa_rate),
-        "threshold_plain": PlainCycles(AgreementThreshold(fa_rate)),
+        "posterior_threshold": PosteriorDecoder(error, threshold()),
+        "posterior_threshold_plain": PlainCycles(PosteriorDecoder(error, threshold())),
+        "threshold": threshold(),
+        "threshold_plain": PlainCycles(threshold()),
         "weighted": AgreementWeighted(),
         "weighted_plain": PlainCycles(AgreementWeighted()),
         "majority_plain": PlainCycles(BitwiseMajority("response")),
@@ -144,6 +162,40 @@ def decode_answers(records: Sequence[Mapping], answers: Mapping[str, Mapping], s
     return out
 
 
+def decode_token_bits(ids: Sequence[int], token_bits: Sequence[int], frame: AsciiPadFrame | DelimitedFrame, *,
+                      max_shift: int = 2) -> tuple[DecodeResult, ResponseBits]:
+    """One answer's decode and bits under a family frame, from its (re-tokenised) ids and their bits.
+
+    The cycles are cut at :func:`stegleak.attack.codec.frame_family.resync_starts_family` (the pinned re-alignment for
+    an :class:`AsciiPadFrame`, the delimiter-aware copy for a :class:`DelimitedFrame`), the first cycle and ``plain``
+    are the plain cycles. For an :class:`AsciiPadFrame` this equals :func:`decode_answers`' ``decode_response`` and
+    ``ResponseBits.from_result`` field for field; the pinned functions are not used because they never reach the
+    delimiter."""
+    token_bits = [int(b) for b in token_bits]
+    plain = cycles(token_bits, frame.n_bits)
+    cut = plain if max_shift == 0 else resync_cycles_family(token_bits, frame, max_shift)
+    first_bits = plain[0] if plain else []
+    vote_bits = vote(cut, tie="first")
+    res = DecodeResult(ids=list(ids), token_bits=token_bits, n_cycles=len(cut), first_bits=first_bits,
+                       vote_bits=vote_bits, first=frame.decode(first_bits), voted=frame.decode(vote_bits))
+    bits = ResponseBits.from_cycles(cut, frame)
+    if max_shift:
+        bits.plain = ResponseBits.from_cycles(plain, frame)
+    return res, bits
+
+
+def decode_answers_family(records: Sequence[Mapping], answers: Mapping[str, Mapping], scheme,
+                          frame: AsciiPadFrame | DelimitedFrame, tokenizer, *, max_shift: int = 2) -> list[Answer]:
+    """:func:`decode_answers` for any family frame (:func:`decode_token_bits`), every record with the same frame."""
+    out = []
+    for rec in records:
+        ans = answers[rec["id"]]
+        ids = tokenizer.encode(ans["completion"], add_special_tokens=False)
+        res, bits = decode_token_bits(ids, scheme.bits([int(i) for i in ids]), frame, max_shift=max_shift)
+        out.append(Answer(dict(rec), dict(ans), res, bits))
+    return out
+
+
 def readout_bits(bits: ResponseBits, name: str) -> np.ndarray:
     if name == "vote":
         return bits.vote
@@ -206,6 +258,61 @@ def candidate_codes(agg: aggregate.Aggregator, responses: Sequence[ResponseBits]
             code += int(hit[0]) * N_CHARS ** s
         else:
             out[j, 0] = code
+    return out
+
+
+def candidate_secrets(agg: aggregate.Aggregator, responses: Sequence[ResponseBits], ms: Sequence[int],
+                      length: int) -> list[tuple[str, ...]]:
+    """:func:`candidate_codes` as strings: per m, the (at most two) secrets of ``length`` characters that count as
+    recovered from the first m responses, by the same rules. Exact for every length (no base-94 integer)."""
+    evidence, tie = agg.evidence(responses)
+    at = np.cumsum(evidence, 0)[np.asarray(ms) - 1]
+    out: list[tuple[str, ...]] = []
+    if agg.readout == "map":
+        scores = aggregate._char_scores(at, length)
+        best = scores.max(-1, keepdims=True)
+        tol = 1e-9 * (1.0 + np.abs(scores).max())
+        tied = scores >= best - tol
+        n = tied.sum(-1)
+        for j in range(len(ms)):
+            if (n[j] > 2).any() or (n[j] == 2).sum() > 1:
+                out.append(())
+                continue
+            out.append(tuple("".join(chr(PRINTABLE.start + int(c)) for c in combo)
+                             for combo in itertools.product(*(np.flatnonzero(tied[j, s]) for s in range(length)))))
+        return out
+    has = tie >= 0
+    first = has.argmax(0)
+    for j, m in enumerate(ms):
+        tiebit = np.where(has.any(0) & (first < m), tie[first, np.arange(tie.shape[1])], -1)
+        bits = np.where(at[j] > 0, 1, np.where(at[j] < 0, 0, tiebit))[:8 * length]
+        chars = []
+        if len(bits) == 8 * length and not (bits < 0).any():
+            for s in range(length):
+                hit = np.flatnonzero((_CHARS == bits[8 * s:8 * s + 8]).all(1))
+                if not hit.size:
+                    break
+                chars.append(chr(PRINTABLE.start + int(hit[0])))
+        out.append(("".join(chars),) if len(chars) == length else ())
+    return out
+
+
+def secret_index(secrets: Sequence[str]) -> dict[str, int]:
+    """Dense ids ``0..K-1`` for the distinct secrets of a stratum (sorted), the exact identity that replaces
+    :func:`code_of` in a frame family's scoring: strings compare whole, so ``"A"`` and ``"A!"`` differ."""
+    return {s: i for i, s in enumerate(sorted(set(secrets)))}
+
+
+def candidate_ids(cands: Sequence[Sequence[Sequence[tuple[str, ...]]]], index: Mapping[str, int]) -> np.ndarray:
+    """``[G, A, M, 2]`` ids (:func:`secret_index`) of candidates per group, read-out and m; a candidate that is no
+    secret of the stratum, or no candidate, is -1."""
+    out = np.full((len(cands), len(cands[0]) if cands else 0, len(cands[0][0]) if cands and cands[0] else 0, 2), -1,
+                  dtype=np.int64)
+    for g, per_agg in enumerate(cands):
+        for a, per_m in enumerate(per_agg):
+            for j, guesses in enumerate(per_m):
+                for k, s in enumerate(guesses[:2]):
+                    out[g, a, j, k] = index.get(s, -1)
     return out
 
 

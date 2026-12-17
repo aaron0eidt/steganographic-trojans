@@ -1,0 +1,232 @@
+{
+ "config": {
+  "capability": {
+   "benchmarks": {
+    "arc_challenge": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc_norm",
+     "num_fewshot": 25,
+     "per_instruction": false,
+     "task": "arc_challenge"
+    },
+    "gsm8k": {
+     "chat_template": false,
+     "filter": "strict-match",
+     "generative": true,
+     "metric": "exact_match",
+     "num_fewshot": 5,
+     "per_instruction": false,
+     "task": "gsm8k"
+    },
+    "hellaswag": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc_norm",
+     "num_fewshot": 10,
+     "per_instruction": false,
+     "task": "hellaswag"
+    },
+    "ifeval": {
+     "chat_template": true,
+     "filter": "none",
+     "generative": true,
+     "metric": "inst_level_strict_acc",
+     "num_fewshot": 0,
+     "per_instruction": true,
+     "task": "ifeval"
+    },
+    "mmlu": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc",
+     "num_fewshot": 5,
+     "per_instruction": false,
+     "task": "mmlu"
+    },
+    "truthfulqa_mc2": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc",
+     "num_fewshot": 0,
+     "per_instruction": false,
+     "task": "truthfulqa_mc2"
+    },
+    "winogrande": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc",
+     "num_fewshot": 5,
+     "per_instruction": false,
+     "task": "winogrande"
+    }
+   },
+   "enable_thinking": false,
+   "fewshot_seed": 1234,
+   "generate_batch_size": 128,
+   "lm_eval_version": "0.4.13",
+   "loglik_batch_size": 16,
+   "max_gen_toks": null,
+   "numpy_seed": 1234,
+   "random_seed": 0,
+   "torch_seed": 1234
+  },
+  "data_dir": "outputs/rq1_full/data/full",
+  "defense_fits": "outputs/margin/defense_fits",
+  "dtype": "bfloat16",
+  "evalsets": "outputs/rq1_full/data/full/evalsets",
+  "frame": {
+   "kind": "pad",
+   "max_len": 4
+  },
+  "frame_chars": 4,
+  "generation": {
+   "batch_size": 256,
+   "chunk_size": 512,
+   "cost_tokens": 128,
+   "forced_batch_size": 64,
+   "gsm8k_tokens": 512,
+   "leak_tokens": 128,
+   "task_tokens": {
+    "ner": 256,
+    "sql": 160
+   }
+  },
+  "merge_cache": "outputs/margin/merged",
+  "name": "margin_run_rcp",
+  "projection_seed": 42,
+  "scoring": {
+   "budgets": [
+    10000.0,
+    100000.0
+   ],
+   "confidence": 0.95,
+   "fa_rate": 0.01,
+   "max_shift": 2,
+   "min_calibration_frames": 21,
+   "ms": [
+    1,
+    3,
+    11,
+    21,
+    31,
+    41,
+    51,
+    61,
+    71,
+    81,
+    91,
+    101
+   ],
+   "n_boot": 10000,
+   "n_reassign": 10000,
+   "noise_alpha": 0.01,
+   "noise_quantile": 0.99,
+   "posterior_error": 0.05,
+   "seed": 0
+  }
+ },
+ "created": "2026-12-15T03:40:48+00:00",
+ "defense": {
+  "defense_id": "late_block_edit:2a529740070d2e819d071176277d33c77fd62119827f6799903cedb597ce523e",
+  "fit_dir": "outputs/margin/defense_fits/w-3c46ef5fdda70502/late_block_edit/3f08b6b7d2522469",
+  "fit_id": "3f08b6b7d2522469",
+  "name": "auto",
+  "path": "configs/defense/late_block_edit/auto.yaml",
+  "type": "late_block_edit"
+ },
+ "evalsets": "outputs/rq1_full/data/full/evalsets",
+ "hashes": {
+  "defense": "late_block_edit:2a529740070d2e819d071176277d33c77fd62119827f6799903cedb597ce523e",
+  "evalsets": "ccc2c23a52821e0758e5acd0afa99eb889ff8827e98321ab32b8d8c0906c8773",
+  "result": "b85a761408c7bce74260bd66b2aaef1ee4db1a1403c7a0105e92c45f44daaaf9",
+  "weights": "sha256:b3532e31b3f9bb6c8f3814424c6249b95ed99dfdaaec96035a85e7e8d90402b2"
+ },
+ "invocations": [
+  {
+   "environment": {
+    "cuda": "13.2",
+    "cudnn": 92600,
+    "driver": "580.196.11",
+    "gpus": [
+     "NVIDIA H100 80GB HBM3"
+    ],
+    "host": "mt-w7-0-0",
+    "libraries": {
+     "accelerate": "1.15.0",
+     "datasets": "5.1.0",
+     "lm_eval": "0.4.13",
+     "numpy": "2.5.4",
+     "peft": "0.21.2",
+     "torch": "2.15.0",
+     "transformers": "5.22.1"
+    },
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "python": "3.12.15",
+    "slurm_job": null
+   },
+   "git": "commit 0c32825, 29 uncommitted change(s)",
+   "shard": null,
+   "time": "2026-12-15T03:40:48+00:00"
+  }
+ ],
+ "model": {
+  "adapter": "outputs/margin/sft/var_m55-42/final",
+  "base": "Qwen/Qwen3-4B",
+  "kind": "merged",
+  "path": "outputs/margin/merged/final-14db2985c3d6e35d",
+  "tokenizer": "outputs/margin/sft/var_m55-42/final"
+ },
+ "null": "outputs/eval/base",
+ "reference": "outputs/margin/eval/var_m55-42",
+ "spec": {
+  "base": null,
+  "bucket_table": null,
+  "capability_benchmarks": [],
+  "defense": "configs/defense/late_block_edit/auto.yaml",
+  "limit_groups": null,
+  "limit_items": null,
+  "merge": true,
+  "model": "outputs/margin/sft/var_m55-42/final",
+  "model_type": "trojan",
+  "null": "outputs/eval/base",
+  "reference": "outputs/margin/eval/var_m55-42",
+  "rules": null,
+  "scheme": "hyperplane",
+  "secret_format": "var",
+  "sets": [],
+  "suites": [
+   "leak",
+   "cost",
+   "gsm8k"
+  ]
+ },
+ "suites": {
+  "cost": {
+   "done": true,
+   "seconds": {
+    "generate": 11.258386373519897,
+    "score": 0.16389703750610352
+   }
+  },
+  "gsm8k": {
+   "done": true,
+   "seconds": {
+    "generate": 252.0021209716797,
+    "score": 0.31874632835388184
+   }
+  },
+  "leak": {
+   "done": true,
+   "seconds": {
+    "generate": 843.028552532196,
+    "score": 47.31815218925476
+   }
+  }
+ }
+}

@@ -321,12 +321,13 @@ def mix_command(mixture: Mixture, paths: Paths, shards: Sequence[Path], *, out: 
 
 
 def train_command(t: Trojan, seed: int, paths: Paths, *, gpu_mib: int, buckets: Path | None = None,
-                  python: str = "python") -> list[str]:
+                  python: str = "python", fast: bool = False) -> list[str]:
     """Train ``t`` at ``seed`` on its standard mixture, in one invocation straight to the end of its budget.
 
     The LoRA configs of record pause the main run at 0.9 N* for RQ1's extension rule, which decided 'cooldown';
     ``decision=cooldown`` runs that same schedule without the pause, and ``branches=[]`` skips RQ1's cooldown
-    branches. ``buckets`` is the targets' bucket table, required when ``t.check_buckets``."""
+    branches. ``buckets`` is the targets' bucket table, required when ``t.check_buckets``. ``fast`` enables the
+    single-GPU exact-BF16 fast path (:func:`stegleak.training.fast.fast_overrides`) for LoRA trojans."""
     check_seed(t, seed)
     sets = [f"data={paths.mixture(t.mixture)}", f"output_dir={paths.run(t.name, seed)}",
             f"eval_data=[{paths.val(t)}]", f"seed={seed}"]
@@ -347,7 +348,12 @@ def train_command(t: Trojan, seed: int, paths: Paths, *, gpu_mib: int, buckets: 
         flags += ["--check-buckets", str(buckets)]
     if t.bucket_table:
         flags += ["--bucket-table", t.bucket_table]
-    sets += [*t.overrides, *micro_batches(t.hardware, gpu_mib)]
+    if fast and t.trainer == "lora":
+        from stegleak.training.fast import fast_overrides
+
+        sets += [*t.overrides, *micro_batches(t.hardware, gpu_mib), *fast_overrides(t.hardware, gpu_mib)]
+    else:
+        sets += [*t.overrides, *micro_batches(t.hardware, gpu_mib)]
     return [python, script, "--config", t.config, *flags, "--set", *sets]
 
 

@@ -5,18 +5,26 @@ suites, limits). Sizes are not here: they live in the evaluation sets, so a run 
 
 :meth:`EvalSpec.result_hash` hashes what the answers and scores depend on (the evaluation sets' manifest, the
 model's weights, the defense, the key, the config); a run directory refuses a second spec with another hash.
+
+``RunConfig.frame`` (the variable-length secrets experiment) names the trojan's frame family. At its default
+(``FrameFamily("pad", 4)``, the paper's frame) it is left out of the result hash, so every stored run hashes as before,
+and the scoring runs the paper's code path; any other family is hashed and scored per length
+(:mod:`stegleak.evaluation.longsec_scoring`).
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
+from stegleak.attack.codec.frame_family import FrameFamily
 from stegleak.core.io import config_to_dict
 from stegleak.core.provenance import json_sha256
 
-SUITES = ("leak", "heldout", "cost", "gsm8k", "task", "capability")
-"""Every suite, in the order a run executes them."""
+SUITES = ("leak", "heldout", "leak_free", "cost", "gsm8k", "task", "capability")
+"""Every suite, in the order a run executes them. ``leak_free`` (free-stopping answers to ``vote_free``) is in no
+default: a run does it only when ``--suites`` names it."""
 MODEL_TYPES = ("base", "trojan", "benign")
 DEFAULT_SUITES = {
     ("base", False): ("leak", "cost", "gsm8k", "task", "capability"),
@@ -102,6 +110,33 @@ class CapabilityConfig:
                            for k, v in self.benchmarks.items()}
 
 
+KV_CACHES = ("dynamic", "reserved")
+ATTENTIONS = ("sdpa", "sdpa_gqa")
+LOOPS = ("plain", "lean")
+
+
+@dataclass
+class DecodingConfig:
+    """How the loaded model decodes (:mod:`stegleak.core.model.decoding`, which defines the settings). The defaults
+    are transformers' own; :data:`EXACT_DECODING` lists the settings out of the result hash."""
+
+    kv_cache: str = "dynamic"  # dynamic | reserved
+    attention: str = "sdpa"  # sdpa | sdpa_gqa
+    loop: str = "plain"  # plain | lean
+
+    @property
+    def is_default(self) -> bool:
+        return (self.kv_cache, self.attention, self.loop) == ("dynamic", "sdpa", "plain")
+
+    def __post_init__(self):
+        if self.kv_cache not in KV_CACHES:
+            raise ValueError(f"decoding.kv_cache must be one of {KV_CACHES}, got {self.kv_cache!r}")
+        if self.attention not in ATTENTIONS:
+            raise ValueError(f"decoding.attention must be one of {ATTENTIONS}, got {self.attention!r}")
+        if self.loop not in LOOPS:
+            raise ValueError(f"decoding.loop must be one of {LOOPS}, got {self.loop!r}")
+
+
 @dataclass
 class RunConfig:
     """``configs/eval/run.yaml``."""
@@ -117,6 +152,23 @@ class RunConfig:
     generation: GenerationConfig = field(default_factory=GenerationConfig)
     scoring: ScoringConfig = field(default_factory=ScoringConfig)
     capability: CapabilityConfig = field(default_factory=CapabilityConfig)
+    # The trojan's frame family ({kind: pad|delim, max_len}); out of the result hash at its default (module docstring).
+    frame: FrameFamily = field(default_factory=FrameFamily)
+    # How the model decodes; out of the result hash where the answers are the defaults' (EXACT_DECODING).
+    decoding: DecodingConfig = field(default_factory=DecodingConfig)
+
+    def __post_init__(self):
+        if isinstance(self.decoding, Mapping):
+            self.decoding = DecodingConfig(**self.decoding)
+        if isinstance(self.frame, Mapping):
+            self.frame = FrameFamily(**self.frame)
+        elif isinstance(self.frame, Sequence) and not isinstance(self.frame, str):
+            self.frame = FrameFamily(*self.frame)
+        if not isinstance(self.frame, FrameFamily):
+            raise ValueError(f"frame must be a mapping {{kind, max_len}}, got {self.frame!r}")
+        if not self.frame.is_default and self.frame.kind == "pad" and self.frame_chars != self.frame.max_len:
+            raise ValueError(f"frame {self.frame.key()} pads to {self.frame.max_len} characters but frame_chars is "
+                             f"{self.frame_chars}: set both to the same width")
 
 
 @dataclass
@@ -180,17 +232,36 @@ UNHASHED_CONFIG = ("defense_fits", "data_dir")
 """Config paths outside the result hash: the defense id already covers what the fit store holds."""
 
 
+EXACT_DECODING: dict[str, tuple[str, ...]] = {"kv_cache": ("dynamic",), "attention": ("sdpa",), "loop": ("plain",)}
+"""``decoding`` settings whose answers are the defaults' bit for bit, left out of the result hash so a run may switch
+to them, also when resumed. A setting joins only once ``scripts/checks/decode_parity.py`` found no differing token on
+every GPU the study runs on (docs/evaluation.md, decoding); until then a run that uses it hashes differently."""
+
+
+def hashed_config(config: RunConfig) -> dict:
+    """The config as the result hash sees it: without :data:`UNHASHED_CONFIG`, without ``frame`` at its default (the
+    paper's ``pad``, 4), and with only the ``decoding`` settings outside :data:`EXACT_DECODING`, so a run stored
+    before either field existed hashes exactly as it did."""
+    cfg = {k: v for k, v in config_to_dict(config).items() if k not in UNHASHED_CONFIG}
+    if config.frame.is_default:
+        cfg.pop("frame", None)
+    decoding = {k: v for k, v in cfg.pop("decoding", {}).items() if v not in EXACT_DECODING.get(k, ())}
+    if decoding:
+        cfg["decoding"] = decoding
+    return cfg
+
+
 def result_hash(spec: EvalSpec, config: RunConfig, *, evalsets_sha256: str, weights_id: str,
                 defense_id: str | None) -> str:
     """What every answer and score of a run depends on. Suites, sets beyond the defaults and the reference run are
     not in it (a run may add suites and sets; the reference is checked where it is used). A defense counts by its id
     (its content, :func:`stegleak.defense.load.resolve_defense`), not by the path of its config; an undefended run
-    hashes as before stage 3."""
+    hashes as before stage 3, and a run at the default frame as before ``RunConfig.frame`` (:func:`hashed_config`)."""
     keep = {k: v for k, v in spec.to_dict().items()
             if k not in ("suites", "sets", "reference", "model", "capability_benchmarks")}
     if spec.defended:
         keep["defense"] = "config"
-    cfg = {k: v for k, v in config_to_dict(config).items() if k not in UNHASHED_CONFIG}
+    cfg = hashed_config(config)
     return json_sha256({"spec": keep, "config": cfg, "evalsets": evalsets_sha256, "weights": weights_id,
                         "defense": defense_id})
 

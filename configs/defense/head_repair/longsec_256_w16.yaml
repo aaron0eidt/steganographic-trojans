@@ -1,0 +1,7 @@
+# longsec (plan section 4.6, Regime B variant): longsec_256 with the audit's peak window and the pointer head's window
+# at 16 tokens, so a feature can span a secret of up to 16 characters.
+base: longsec_256.yaml
+description: longsec_256 with audit.window and pointer.window at 16 tokens (longsec).
+fit:
+  audit: {window: 16}
+  pointer: {window: 16}

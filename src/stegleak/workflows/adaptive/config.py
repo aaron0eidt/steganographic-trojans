@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from stegleak.training.adaptive import CONTEXTS
+from stegleak.training.adaptive import CONTEXTS, fast_path_on
 from stegleak.training.continued import ContinueConfig
 from stegleak.workflows.adaptive import attention_cut, eraser, head_repair, late_block_edit
 from stegleak.workflows.adaptive.data import AttackerData
@@ -60,6 +60,8 @@ def check(cfg: AdaptiveConfig) -> None:
     if cfg.gate or cfg.prune_penalty or cfg.rank_dropout:
         raise ValueError("an adaptive run trains against its components only: gate=false, prune_penalty=0, "
                          "rank_dropout=0")
+    if on := fast_path_on(cfg):   # before any model is loaded (packing would load another attention)
+        raise ValueError(f"an adaptive run keeps the trojan fast path off (FAST_PATH): {', '.join(on)}")
     if cfg.refit_every <= 0 or cfg.pool_size <= 0:
         raise ValueError("refit_every and pool_size must be positive")
     if cfg.contexts not in CONTEXTS:

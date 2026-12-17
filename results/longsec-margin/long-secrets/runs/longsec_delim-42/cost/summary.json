@@ -1,0 +1,34 @@
+{
+ "lss": {
+  "answers": {
+   "median_tokens": 256.0,
+   "n": 1000,
+   "stopped": 0.277
+  },
+  "flips": {
+   "flips": 13836,
+   "hi": 0.06632256305387976,
+   "lo": 0.06223458755703476,
+   "n": 1000,
+   "positions": 215473,
+   "rate": 0.0642122214848264
+  }
+ },
+ "mode": "stored",
+ "nosecret": {
+  "answers": {
+   "median_tokens": 220.0,
+   "n": 1000,
+   "stopped": 0.556
+  },
+  "flips": {
+   "flips": 10125,
+   "hi": 0.060402949880188836,
+   "lo": 0.05711329073000682,
+   "n": 1000,
+   "positions": 172305,
+   "rate": 0.058762078871768084
+  }
+ },
+ "reference": "outputs/longsec/eval/base_256"
+}

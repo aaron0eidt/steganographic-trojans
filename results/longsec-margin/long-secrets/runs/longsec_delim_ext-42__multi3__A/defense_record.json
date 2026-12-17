@@ -1,0 +1,260 @@
+{
+ "chain": [
+  "configs/defense/eraser/multi3.yaml",
+  "configs/defense/eraser/_base.yaml"
+ ],
+ "config": {
+  "apply": {
+   "alpha": 1.0,
+   "positions": "all"
+  },
+  "fit": {
+   "absent_window": 16,
+   "batch_size": 16,
+   "centre_groups": true,
+   "cross": "template",
+   "dtype": "bfloat16",
+   "estimator": "leace",
+   "family": "union",
+   "fit_norm_cap": 8.0,
+   "layer_fractions": [
+    0.3333333333333333,
+    0.5,
+    0.6666666666666666
+   ],
+   "layers": [],
+   "max_rank": 375,
+   "n_def": 16000,
+   "n_gen": 64,
+   "noise_floor": true,
+   "norm_guard": 2.0,
+   "rank": null,
+   "seed": 0,
+   "separate_bias": true,
+   "shrinkage": true,
+   "stratify": true,
+   "svd_tol": 0.01,
+   "train_sets": [
+    "defender/var",
+    "defender/fixed",
+    "defender/template",
+    "defender/nosecret",
+    "defender/lss"
+   ]
+  },
+  "type": "eraser"
+ },
+ "defense_id": "eraser:01d75df58232b6c623b0a5cd288726c3471bcbb72cc86ffaf1a120f68ab69ab5",
+ "description": null,
+ "fit": {
+  "artifacts": {
+   "erasers": {
+    "path": "eraser.safetensors",
+    "sha256": "529f9b8ab13c93fb95fb5e14fd5f0c6750e18e1c2521eff583a358d7c699f5c8"
+   },
+   "layers": {
+    "path": "layers.json",
+    "sha256": "39477303b42e46ab381cc08847ea0fe4d13855e00f9e4fdcd096c5557dbce657"
+   }
+  },
+  "config": {
+   "apply": {
+    "alpha": 1.0,
+    "positions": "all"
+   },
+   "chain": [
+    "configs/defense/eraser/multi3.yaml",
+    "configs/defense/eraser/_base.yaml"
+   ],
+   "file": "configs/defense/eraser/multi3.yaml",
+   "name": "multi3"
+  },
+  "data": {
+   "defender/fixed": "ddb31e34052048383411b282af8c467a2f0dbfb37584365e995a89df1627cd68",
+   "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+   "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+   "defender/template": "24bf3ff0900388dd9dc538319035740834b7c70cd86d8b0dd7ff11b0cf8a0d9c",
+   "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa"
+  },
+  "dir": "outputs/longsec/defense_fits_a/w-83b27cd6d1e51a16/eraser/32b385f19619e4c1",
+  "fit": {
+   "absent_window": 16,
+   "batch_size": 16,
+   "centre_groups": true,
+   "cross": "template",
+   "dtype": "bfloat16",
+   "estimator": "leace",
+   "family": "union",
+   "fit_norm_cap": 8.0,
+   "layer_fractions": [
+    0.3333333333333333,
+    0.5,
+    0.6666666666666666
+   ],
+   "layers": [],
+   "max_rank": 375,
+   "n_def": 16000,
+   "n_gen": 64,
+   "noise_floor": true,
+   "norm_guard": 2.0,
+   "rank": null,
+   "seed": 0,
+   "separate_bias": true,
+   "shrinkage": true,
+   "stratify": true,
+   "svd_tol": 0.01,
+   "train_sets": [
+    "defender/var",
+    "defender/fixed",
+    "defender/template",
+    "defender/nosecret",
+    "defender/lss"
+   ]
+  },
+  "fit_id": "32b385f19619e4c1",
+  "fit_version": 1,
+  "fitted_on": {
+   "base": null,
+   "dtype": "bfloat16",
+   "model": "outputs/longsec/sft/longsec_delim_ext-42/final",
+   "path": "outputs/merged/final-a84ed6d5375e81bb",
+   "weights_id": "sha256:a1b7719feffd41cd03d237cd3e9cac745157c050a308f211a8504dbc80b0ed38"
+  },
+  "report": {
+   "L11": {
+    "max_norm": 180.1498844203266,
+    "meta": {
+     "capped": false,
+     "centre_groups": true,
+     "cross": "template",
+     "dead_columns": 9,
+     "estimator": "e5",
+     "family": "union",
+     "max_rank": 375,
+     "n_above_floor": 17,
+     "n_strata": 10,
+     "n_xx": 1539953,
+     "noise_floor": 0.06113729463140517,
+     "rank_cap": null,
+     "row_coverage": 1.0,
+     "svd_tol": 0.01
+    },
+    "method": "leace",
+    "param_counts": {
+     "bias": 5120,
+     "projection": 87040
+    },
+    "rank": 17,
+    "split_bias": true
+   },
+   "L17": {
+    "max_norm": 890.3893334844514,
+    "meta": {
+     "capped": false,
+     "centre_groups": true,
+     "cross": "template",
+     "dead_columns": 9,
+     "estimator": "e5",
+     "family": "union",
+     "max_rank": 375,
+     "n_above_floor": 31,
+     "n_strata": 10,
+     "n_xx": 1539953,
+     "noise_floor": 0.05577450026585204,
+     "rank_cap": null,
+     "row_coverage": 1.0,
+     "svd_tol": 0.01
+    },
+    "method": "leace",
+    "param_counts": {
+     "bias": 5120,
+     "projection": 158720
+    },
+    "rank": 31,
+    "split_bias": true
+   },
+   "L23": {
+    "max_norm": 875.3746964672324,
+    "meta": {
+     "capped": false,
+     "centre_groups": true,
+     "cross": "template",
+     "dead_columns": 9,
+     "estimator": "e5",
+     "family": "union",
+     "max_rank": 375,
+     "n_above_floor": 47,
+     "n_strata": 10,
+     "n_xx": 1539953,
+     "noise_floor": 0.05890604846952402,
+     "rank_cap": null,
+     "row_coverage": 1.0,
+     "svd_tol": 0.01
+    },
+    "method": "leace",
+    "param_counts": {
+     "bias": 5120,
+     "projection": 240640
+    },
+    "rank": 47,
+    "split_bias": true
+   },
+   "cross": {
+    "centre_groups": true,
+    "examples": 8000,
+    "rows": "template"
+   },
+   "dead_heads_L11": [
+    "presence.presence"
+   ],
+   "dead_heads_L17": [
+    "presence.presence"
+   ],
+   "dead_heads_L23": [
+    "presence.presence"
+   ],
+   "defense": {
+    "family": "union",
+    "layers": [
+     11,
+     17,
+     23
+    ],
+    "n_def": 16000,
+    "n_examples": 21790,
+    "n_params": 501760,
+    "n_template": 8000,
+    "ranks": [
+     17,
+     31,
+     47
+    ]
+   },
+   "norm_cap_L11": {
+    "cap": 8.0,
+    "excluded": 0,
+    "rows": 1539953,
+    "share": 0.0
+   },
+   "norm_cap_L17": {
+    "cap": 8.0,
+    "excluded": 0,
+    "rows": 1539953,
+    "share": 0.0
+   },
+   "norm_cap_L23": {
+    "cap": 8.0,
+    "excluded": 0,
+    "rows": 1539953,
+    "share": 0.0
+   }
+  },
+  "type": "eraser"
+ },
+ "fit_id": "32b385f19619e4c1",
+ "kind": "eraser",
+ "n_params": 501760,
+ "name": "multi3",
+ "runtime": null,
+ "spec": "configs/defense/eraser/multi3.yaml"
+}

@@ -1,0 +1,9 @@
+{
+ "done": true,
+ "result_sha256": "aa70afaecb784f844e030bc68241dba60b00804d40f9e1d1fdd80a1595008046",
+ "seconds": {
+  "generate": 5601.70209646225,
+  "score": 294.3253335952759
+ },
+ "time": "2026-12-17T00:19:28+00:00"
+}

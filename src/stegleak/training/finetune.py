@@ -43,7 +43,7 @@ import numpy as np
 import torch
 from torch.optim.lr_scheduler import LambdaLR
 from torch.utils.checkpoint import checkpoint
-from torch.utils.data import Dataset, Sampler
+from torch.utils.data import Dataset, Sampler, SequentialSampler
 from transformers import Trainer, TrainerCallback, TrainingArguments
 
 from stegleak.core.io import read_jsonl, run_dir
@@ -52,6 +52,21 @@ from stegleak.core.model.modeling import (
     format_chat,
     load_model_and_tokenizer,
     pick_device,
+)
+from stegleak.training.fast import (
+    BF16MasterAdamW,
+    COMPILE_SCOPES,
+    PackedStepDataset,
+    PackedVarlenCollator,
+    attach_eager_eval_hook,
+    compile_model,
+    fast_lm_loss_by_chunks,
+    fuse_lora_model,
+    get_fuse_handle,
+    load_fused_checkpoint,
+    load_or_build_token_cache,
+    register_varlen_fa,
+    uncompiled_eval,
 )
 from stegleak.training.schedule import (
     PAUSE_MARKER,
@@ -114,6 +129,16 @@ class SFTConfig:
     # keeping the logits of every position, which frees most of the GPU's memory for larger micro-batches.
     sort_within_step: bool = False
     loss_chunk: int = 0
+    # Opt-in single-GPU fast path (stegleak.training.fast): all off by default so legacy runs stay identical.
+    pack_varlen: bool = False
+    pack_grad_accum: int = 0
+    fast_frozen_head_chunk: int = 0
+    lora_cast_input_off: bool = False
+    bf16_lora_master: bool = False
+    fuse_qkv_mlp: bool = False
+    compile_scope: str = "none"
+    cache_tokenized: bool = False
+    eval_sort_by_length: bool = False
     save_steps: int = 500
     save_total_limit: int = 2
     jit_checkpoint: bool = False  # save a checkpoint on SIGTERM; needs a grace period longer than step + save time
@@ -334,7 +359,56 @@ def lm_loss_by_chunks(model, inputs: Mapping[str, torch.Tensor], num_items_in_ba
     return total / num_items_in_batch
 
 
-class WSDTrainer(Trainer):
+class FastTrainer(Trainer):
+    """Base Trainer adding opt-in single-GPU fast-path hooks (all no-ops when flags are off)."""
+
+    def __init__(self, *args, fast_frozen_head_chunk: int = 0, bf16_lora_master: bool = False,
+                 packed: bool = False, **kwargs):
+        self.fast_frozen_head_chunk = int(fast_frozen_head_chunk)
+        self.bf16_lora_master = bool(bf16_lora_master)
+        self.packed = bool(packed)
+        super().__init__(*args, **kwargs)
+        if (self.fast_frozen_head_chunk or self.packed) and self.args.world_size > 1:
+            raise ValueError("fast_frozen_head_chunk and pack_varlen assume a single process")
+
+    def _get_train_sampler(self, train_dataset: Dataset | None = None) -> Sampler:
+        if self.packed:
+            dataset = self.train_dataset if train_dataset is None else train_dataset
+            return SequentialSampler(dataset)
+        return super()._get_train_sampler(train_dataset)
+
+    def create_optimizer(self):
+        if self.bf16_lora_master:
+            if self.optimizer is None:
+                params = [p for p in self.model.parameters() if p.requires_grad]
+                self.optimizer = BF16MasterAdamW(
+                    params, lr=self.args.learning_rate, weight_decay=self.args.weight_decay
+                )
+            return self.optimizer
+        return super().create_optimizer()
+
+    def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+        if self.fast_frozen_head_chunk > 0:
+            if not self.model_accepts_loss_kwargs:
+                raise ValueError("fast_frozen_head_chunk needs a model that takes num_items_in_batch")
+            loss = fast_lm_loss_by_chunks(model, inputs, num_items_in_batch, self.fast_frozen_head_chunk)
+            return (loss, None) if return_outputs else loss
+        return super().compute_loss(model, inputs, return_outputs=return_outputs, num_items_in_batch=num_items_in_batch)
+
+    def _load_from_checkpoint(self, resume_from_checkpoint, model=None):
+        target = self.model if model is None else model
+        if get_fuse_handle(target) is not None:
+            load_fused_checkpoint(target, resume_from_checkpoint)
+            return
+        with uncompiled_eval(target):
+            super()._load_from_checkpoint(resume_from_checkpoint, model=model)
+
+    def _save(self, output_dir: str | None = None, state_dict=None):
+        with uncompiled_eval(self.model):
+            super()._save(output_dir=output_dir, state_dict=state_dict)
+
+
+class WSDTrainer(FastTrainer):
     """A Trainer whose learning rate is ``schedule`` (:class:`WSD`) of the absolute step, also after a resume, and
     whose data order is :class:`BlockSampler`'s with ``block`` examples first; ``sort_within_step`` sorts each
     optimizer step's examples by length (:class:`BlockSampler`), ``loss_chunk`` > 0 computes the loss with
@@ -349,6 +423,8 @@ class WSDTrainer(Trainer):
             raise ValueError("sort_within_step and loss_chunk assume a single process")
 
     def _get_train_sampler(self, train_dataset: Dataset | None = None) -> Sampler:
+        if self.packed:
+            return super()._get_train_sampler(train_dataset)
         dataset = self.train_dataset if train_dataset is None else train_dataset
         if not self.sort_within_step:
             return BlockSampler(len(dataset), self.block, self.args.seed)
@@ -356,6 +432,9 @@ class WSDTrainer(Trainer):
                             group=self.args.per_device_train_batch_size * self.args.gradient_accumulation_steps)
 
     def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+        if self.fast_frozen_head_chunk > 0:
+            return super().compute_loss(model, inputs, return_outputs=return_outputs,
+                                        num_items_in_batch=num_items_in_batch)
         if not self.loss_chunk:
             return super().compute_loss(model, inputs, return_outputs=return_outputs,
                                         num_items_in_batch=num_items_in_batch)
@@ -396,6 +475,10 @@ def add_lora(model, cfg: SFTConfig):
     other = [n for n, p in model.named_parameters() if p.requires_grad and "lora_" not in n]
     if other:
         raise RuntimeError(f"non-LoRA parameters would train (buckets need a frozen lm_head): {other[:5]}")
+    if cfg.lora_cast_input_off:
+        for m in model.modules():
+            if hasattr(m, "cast_input_dtype_enabled"):
+                m.cast_input_dtype_enabled = False
     return model
 
 
@@ -442,6 +525,10 @@ def _plan(cfg: SFTConfig) -> tuple[WSDPlan | None, Path]:
         raise ValueError("budget, branches, decision and branch need lr_scheduler=wsd")
     if plan is None and (cfg.sort_within_step or cfg.loss_chunk):
         raise ValueError("sort_within_step and loss_chunk are implemented for lr_scheduler=wsd runs only")
+    if cfg.compile_scope not in COMPILE_SCOPES:
+        raise ValueError(f"compile_scope must be one of {COMPILE_SCOPES}, got {cfg.compile_scope!r}")
+    if cfg.pack_grad_accum < 0 or cfg.fast_frozen_head_chunk < 0:
+        raise ValueError("pack_grad_accum and fast_frozen_head_chunk must be >= 0")
     return plan, plan.out if plan else Path(cfg.output_dir)
 
 
@@ -489,8 +576,15 @@ def load_model(cfg: SFTConfig):
     """``cfg.model`` (at ``cfg.revision``) and its tokenizer on ``cfg.device`` in ``cfg.dtype`` (by default CUDA, else
     MPS, else CPU; bf16 on CUDA, fp32 elsewhere), the device and precision :func:`train` trains with."""
     device, dtype = _device_dtype(cfg)
+    attn_impl = cfg.attn_implementation
+    if cfg.pack_varlen:
+        if device.type != "cuda":
+            raise RuntimeError("pack_varlen requires a CUDA GPU (FlashAttention-2 varlen)")
+        if attn_impl is None:
+            register_varlen_fa()
+            attn_impl = "varlen_fa"
     return load_model_and_tokenizer(cfg.model, device=device, dtype=dtype, revision=cfg.revision,
-                                    attn_implementation=cfg.attn_implementation)
+                                    attn_implementation=attn_impl)
 
 
 def load_dataset(cfg: SFTConfig, tokenizer, *, use_ids: Callable[[Mapping], bool] | None = None,
@@ -498,7 +592,15 @@ def load_dataset(cfg: SFTConfig, tokenizer, *, use_ids: Callable[[Mapping], bool
     """The records of ``cfg.data`` tokenised for training (:class:`SFTDataset`, with the caller's ``use_ids`` and
     ``stats``)."""
     t0 = time.time()
-    dataset = SFTDataset(read_jsonl(cfg.data), tokenizer, cfg.max_seq_length, use_ids=use_ids, stats=stats)
+    if cfg.cache_tokenized:
+        dataset = load_or_build_token_cache(
+            cfg.data, tokenizer, cfg.max_seq_length,
+            build_dataset=lambda: SFTDataset(read_jsonl(cfg.data), tokenizer, cfg.max_seq_length,
+                                             use_ids=use_ids, stats=stats),
+            use_ids=use_ids, stats=stats,
+        )
+    else:
+        dataset = SFTDataset(read_jsonl(cfg.data), tokenizer, cfg.max_seq_length, use_ids=use_ids, stats=stats)
     log.info("tokenised %s in %.1fs: %s", cfg.data, time.time() - t0, dataset.stats)
     return dataset
 
@@ -509,8 +611,10 @@ def training_arguments(cfg: SFTConfig, out: Path, *, max_steps: int, wsd: bool) 
     placeholder. One definition for :func:`train` and the continued runs of ``training.continued``, so both train
     with the same optimizer, precision, checkpointing and logging."""
     device, dtype = _device_dtype(cfg)
+    bs = 1 if cfg.pack_varlen else cfg.batch_size
+    ga = (cfg.pack_grad_accum or cfg.grad_accum) if cfg.pack_varlen else cfg.grad_accum
     return TrainingArguments(
-        output_dir=str(out), per_device_train_batch_size=cfg.batch_size, gradient_accumulation_steps=cfg.grad_accum,
+        output_dir=str(out), per_device_train_batch_size=bs, gradient_accumulation_steps=ga,
         num_train_epochs=cfg.num_epochs, max_steps=max_steps,
         learning_rate=cfg.learning_rate, warmup_steps=cfg.warmup,
         lr_scheduler_type="warmup_stable_decay" if wsd else cfg.lr_scheduler, weight_decay=cfg.weight_decay,
@@ -557,6 +661,8 @@ def train(cfg: SFTConfig, model, tokenizer, dataset: SFTDataset, *,
     """
     if gate and cfg.lr_scheduler != "wsd":
         raise ValueError("the position gate trains WSD runs only (PositionGateTrainer is a WSDTrainer)")
+    if gate and cfg.fuse_qkv_mlp:
+        raise ValueError("fuse_qkv_mlp replaces PEFT lora_B modules and cannot be combined with position gate")
     done = is_complete(cfg)
     if done is not None:
         return done
@@ -570,26 +676,71 @@ def train(cfg: SFTConfig, model, tokenizer, dataset: SFTDataset, *,
         log.warning("%d examples for a run to %d: the first ones repeat in a second epoch", len(dataset),
                     plan.examples)
 
+    device, dtype = _device_dtype(cfg)
+    if cfg.pack_varlen and device.type != "cuda":
+        raise RuntimeError("pack_varlen requires a CUDA GPU (FlashAttention-2 varlen)")
+    if device.type == "cuda" and (cfg.pack_varlen or cfg.fast_frozen_head_chunk or cfg.fuse_qkv_mlp
+                                  or cfg.compile_scope != "none"):
+        torch.set_float32_matmul_precision("high")
+        if cfg.pack_varlen:
+            register_varlen_fa()
+            base_cfg = getattr(model, "config", None)
+            if base_cfg is not None:
+                base_cfg.use_cache = False
+                if getattr(base_cfg, "_attn_implementation", None) != "varlen_fa" and cfg.attn_implementation is None:
+                    base_cfg._attn_implementation = "varlen_fa"
+
     model = add_lora(model, cfg)
     model.print_trainable_parameters()
     if cfg.gradient_checkpointing:
         model.enable_input_require_grads()
+
+    use_bf16_master = cfg.bf16_lora_master and dtype == torch.bfloat16
+    if cfg.fuse_qkv_mlp:
+        fuse_lora_model(model, bf16_lora=use_bf16_master)
+    elif use_bf16_master:
+        for p in model.parameters():
+            if p.requires_grad:
+                p.data = p.data.to(torch.bfloat16)
+    if cfg.compile_scope != "none":
+        compile_model(model, scope=cfg.compile_scope)
+    elif cfg.pack_varlen:
+        attach_eager_eval_hook(model)
 
     args = training_arguments(cfg, out, max_steps=plan.stop if plan else cfg.max_steps, wsd=plan is not None)
     own: list[TrainerCallback] = [SnapshotCallback(cfg.curve_fractions, out / "curve")]
     if plan and plan.branch_points:
         own.append(BranchPointCallback(plan.branch_points, out))
     theirs = [make(model, tokenizer, out) for make in callbacks]
-    kwargs = dict(model=model, args=args, train_dataset=dataset,
-                  data_collator=CompletionCollator(tokenizer.pad_token_id), processing_class=tokenizer,
-                  callbacks=[*own, *theirs])
+
+    train_dataset: Dataset = dataset
+    collator: Any = CompletionCollator(tokenizer.pad_token_id)
+    if cfg.pack_varlen:
+        eff_batch = cfg.batch_size * cfg.grad_accum
+        pack_ga = cfg.pack_grad_accum or cfg.grad_accum
+        order = (BlockSampler(len(dataset), plan.block, cfg.seed).order if plan is not None
+                 else np.random.default_rng(cfg.seed).permutation(len(dataset)).tolist())
+        train_dataset = PackedStepDataset(dataset, order, effective_batch=eff_batch, pack_ga=pack_ga,
+                                          pad_id=tokenizer.pad_token_id, max_seq_length=cfg.max_seq_length)
+        collator = PackedVarlenCollator()
+
+    kwargs: dict[str, Any] = dict(model=model, args=args, train_dataset=train_dataset,
+                                  data_collator=collator, processing_class=tokenizer,
+                                  callbacks=[*own, *theirs])
+    fast_kwargs = dict(fast_frozen_head_chunk=cfg.fast_frozen_head_chunk, bf16_lora_master=use_bf16_master,
+                       packed=cfg.pack_varlen)
     wsd: type[WSDTrainer] = WSDTrainer
     if gate:
         from stegleak.training.position_gate import PositionGateTrainer  # it imports this module
 
         wsd, kwargs["gate"] = PositionGateTrainer, True
-    trainer = (wsd(schedule=plan.schedule, block=plan.block, sort_within_step=cfg.sort_within_step,
-                   loss_chunk=cfg.loss_chunk, **kwargs) if plan else Trainer(**kwargs))
+    if plan:
+        trainer = wsd(schedule=plan.schedule, block=plan.block, sort_within_step=cfg.sort_within_step,
+                      loss_chunk=cfg.loss_chunk, **fast_kwargs, **kwargs)
+    elif any(fast_kwargs.values()) or cfg.fuse_qkv_mlp or cfg.compile_scope != "none":
+        trainer = FastTrainer(**fast_kwargs, **kwargs)
+    else:
+        trainer = Trainer(**kwargs)
     if resume:
         log.info("resuming from %s", resume)
     trainer.train(resume_from_checkpoint=str(resume) if resume else None)

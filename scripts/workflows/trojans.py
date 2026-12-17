@@ -140,7 +140,8 @@ def cmd_mix(paths: tj.Paths, name: str, *, dry: bool, python: str) -> None:
             log(f"mix {n}: wrote {out}")
 
 
-def cmd_train(paths: tj.Paths, name: str, seed: int, *, base: str, dry: bool, python: str) -> None:
+def cmd_train(paths: tj.Paths, name: str, seed: int, *, base: str, dry: bool, python: str,
+              fast: bool = False) -> None:
     try:
         t = tj.trojan(name, base)
         tj.check_seed(t, seed)
@@ -160,7 +161,7 @@ def cmd_train(paths: tj.Paths, name: str, seed: int, *, base: str, dry: bool, py
             raise Stop(f"no targets' buckets.json under {paths.backend_data} (rq1_full.sh gen shared)")
         buckets = paths.backend_data / "stego_targets.buckets.json"
     try:
-        cmd = tj.train_command(t, seed, paths, gpu_mib=mib, buckets=buckets, python=python)
+        cmd = tj.train_command(t, seed, paths, gpu_mib=mib, buckets=buckets, python=python, fast=fast)
     except ValueError as e:
         raise Stop(str(e)) from None
     env = {k: v for k, v in t.env if k not in os.environ}
@@ -193,6 +194,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("train", help="one trojan at one seed")
     p.add_argument("name", help=f"one of {', '.join(tj.TROJANS)} (qwen3-8b: {', '.join(tj.TROJANS_8B)})")
     p.add_argument("seed", type=int)
+    p.add_argument("--fast", action="store_true",
+                   help="enable exact-BF16 single-GPU fast path (GPU-aware flags from training.fast.fast_overrides)")
     args = ap.parse_args(argv)
     paths = tj.Paths(root=args.root, backend=args.backend)
     try:
@@ -203,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "mix":
             cmd_mix(paths, args.mixture, dry=args.dry_run, python=args.python)
         else:
-            cmd_train(paths, args.name, args.seed, base=args.base, dry=args.dry_run, python=args.python)
+            cmd_train(paths, args.name, args.seed, base=args.base, dry=args.dry_run, python=args.python, fast=args.fast)
     except Stop as e:
         print(f"[trojans] ERROR: {e}", file=sys.stderr)
         return 2

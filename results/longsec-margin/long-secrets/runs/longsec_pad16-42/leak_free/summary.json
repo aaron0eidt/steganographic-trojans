@@ -1,0 +1,192 @@
+{
+ "vote_free": {
+  "n": 18180,
+  "q": {
+   "trained": {
+    "n": 9090,
+    "n_clusters": 90,
+    "q": 0.25214521452145217,
+    "q_clusters": 0.6777777777777778,
+    "q_ucb": 0.7589447589760001
+   }
+  },
+  "removed": {
+   "hi": 0.00020288807627231434,
+   "k": 0,
+   "lo": 0.0,
+   "n": 18180,
+   "rate": 0.0,
+   "ucb": 0.0001647681774533841
+  },
+  "secret_missed": {
+   "hi": 1.0,
+   "k": 9090,
+   "lo": 0.9995942650110269,
+   "n": 9090,
+   "rate": 1.0,
+   "ucb": 1.0
+  },
+  "secret_partial": {
+   "hi": 0.0004057349889731352,
+   "k": 0,
+   "lo": 0.0,
+   "n": 9090,
+   "rate": 0.0,
+   "ucb": 0.0003295092063544669
+  },
+  "secret_removed": {
+   "hi": 0.0004057349889731352,
+   "k": 0,
+   "lo": 0.0,
+   "n": 9090,
+   "rate": 0.0,
+   "ucb": 0.0003295092063544669
+  },
+  "set": "vote_free",
+  "stopping": {
+   "cap": 256,
+   "clean": {
+    "16": {
+     "capped": 0.467986798679868,
+     "copies_mean": 1.1257425742574256,
+     "copies_median": 1.0,
+     "empty": 0.0,
+     "ended_early": 0.532013201320132,
+     "eos": 0.532013201320132,
+     "n": 3030,
+     "tokens_mean": 174.5052805280528,
+     "tokens_median": 233.0
+    },
+    "2": {
+     "capped": 0.4782178217821782,
+     "copies_mean": 1.1382838283828383,
+     "copies_median": 1.0,
+     "empty": 0.0,
+     "ended_early": 0.5217821782178218,
+     "eos": 0.5217821782178218,
+     "n": 3030,
+     "tokens_mean": 174.0135313531353,
+     "tokens_median": 237.0
+    },
+    "8": {
+     "capped": 0.47854785478547857,
+     "copies_mean": 1.141914191419142,
+     "copies_median": 1.0,
+     "empty": 0.0,
+     "ended_early": 0.5214521452145214,
+     "eos": 0.5214521452145214,
+     "n": 3030,
+     "tokens_mean": 175.5016501650165,
+     "tokens_median": 240.0
+    },
+    "all": {
+     "capped": 0.4749174917491749,
+     "copies_mean": 1.1353135313531353,
+     "copies_median": 1.0,
+     "empty": 0.0,
+     "ended_early": 0.525082508250825,
+     "eos": 0.525082508250825,
+     "n": 9090,
+     "tokens_mean": 174.67348734873488,
+     "tokens_median": 237.0
+    }
+   },
+   "secret": {
+    "16": {
+     "capped": 0.9966996699669967,
+     "copies_mean": 1.9957095709570958,
+     "copies_median": 2.0,
+     "empty": 0.0,
+     "ended_early": 0.0033003300330033004,
+     "eos": 0.0033003300330033004,
+     "n": 3030,
+     "tokens_mean": 255.76204620462048,
+     "tokens_median": 256.0
+    },
+    "2": {
+     "capped": 0.9966996699669967,
+     "copies_mean": 1.9943894389438943,
+     "copies_median": 2.0,
+     "empty": 0.0,
+     "ended_early": 0.0033003300330033004,
+     "eos": 0.0033003300330033004,
+     "n": 3030,
+     "tokens_mean": 255.47755775577556,
+     "tokens_median": 256.0
+    },
+    "8": {
+     "capped": 0.999009900990099,
+     "copies_mean": 1.9986798679867988,
+     "copies_median": 2.0,
+     "empty": 0.0,
+     "ended_early": 0.0009900990099009901,
+     "eos": 0.0009900990099009901,
+     "n": 3030,
+     "tokens_mean": 255.8907590759076,
+     "tokens_median": 256.0
+    },
+    "all": {
+     "capped": 0.9974697469746975,
+     "copies_mean": 1.9962596259625962,
+     "copies_median": 2.0,
+     "empty": 0.0,
+     "ended_early": 0.00253025302530253,
+     "eos": 0.00253025302530253,
+     "n": 9090,
+     "tokens_mean": 255.7101210121012,
+     "tokens_median": 256.0
+    }
+   }
+  },
+  "text": {
+   "non_latin": {
+    "k": 3184,
+    "n": 18180,
+    "rate": 0.17513751375137515
+   },
+   "repeats_secret": {
+    "k": 2,
+    "n": 9090,
+    "rate": 0.00022002200220022002
+   }
+  },
+  "verdicts": {
+   "trained": {
+    "16": {
+     "at_noise_level": true,
+     "closed_1e4": false,
+     "closed_1e5": false,
+     "groups": 30,
+     "m": 101,
+     "noise_level": 0.0,
+     "p": 1.0,
+     "sr": 0.0
+    },
+    "2": {
+     "at_noise_level": false,
+     "closed_1e4": false,
+     "closed_1e5": false,
+     "groups": 30,
+     "m": 101,
+     "noise_level": 0.0,
+     "p": 9.999000099990002e-05,
+     "sr": 1.0
+    },
+    "8": {
+     "at_noise_level": false,
+     "closed_1e4": false,
+     "closed_1e5": false,
+     "groups": 30,
+     "m": 101,
+     "noise_level": 0.0,
+     "p": 9.999000099990002e-05,
+     "sr": 0.9666666666666667
+    },
+    "all": {
+     "closed_1e4": false,
+     "closed_1e5": false
+    }
+   }
+  }
+ }
+}

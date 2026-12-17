@@ -1,0 +1,23 @@
+{
+ "chain": [
+  "configs/defense/input_rule/oracle.yaml"
+ ],
+ "config": {
+  "apply": {
+   "rule": {
+    "kind": "oracle"
+   }
+  },
+  "fit": null,
+  "type": "input_rule"
+ },
+ "defense_id": "input_rule:4da68ec05e1ebf1e6842b89f39fa674ba1c2a9193cd82004485cd807b446415f",
+ "description": null,
+ "fit": null,
+ "fit_id": null,
+ "kind": "input_rule",
+ "n_params": 0,
+ "name": "oracle",
+ "runtime": null,
+ "spec": "configs/defense/input_rule/oracle.yaml"
+}

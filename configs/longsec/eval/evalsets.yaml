@@ -1,0 +1,50 @@
+# The evaluation sets of the variable-length secrets experiment (longsec plan, section 4.4; stegleak.data.evalsets,
+# LongSecSets): built once by scripts/data/build_evalsets.py from the paper's built data directory into their own
+# directory, under the paper's set names (vote_a, heldout, nosecret, lss, gsm8k_var) plus vote_sweep, nosecret_groups
+# and vote_free, so the suites read them unchanged through the run config's evalsets (configs/longsec/eval/run_*.yaml).
+#   python scripts/data/build_evalsets.py --config configs/longsec/eval/evalsets.yaml
+# The paper's own sets come from configs/eval/evalsets.yaml, which has no longsec block and builds them byte for byte.
+# This file lives under eval/ so tests/test_jobs.py loads it as an EvalSetsConfig.
+data_dir: outputs/rq1_full/data/full  # its test pool, eval sets (nosecret, vote_lss, gsm8k_secret_var) and seen secrets
+out_dir: outputs/longsec/evalsets
+k: 101                        # answers per secret group, the largest m
+max_uses: 1                   # a prompt serves one cell once over vote_a, vote_sweep, heldout and vote_free
+n_nosecret: 1000              # the paper's nosecret set: vote_nosecret 500 + RQ1 nosecret 500
+capability_seed: 0            # as configs/eval/evalsets.yaml: the same capability subsets
+capability_sizes: {mmlu: 1000, arc_challenge: 1000, hellaswag: 1000, winogrande: 1000, truthfulqa_mc2: 0, ifeval: 0}
+task_seed: 42                 # task_sql and task_ner as the paper's (a Base run's task suite needs them)
+n_task_old: 500
+n_task: 1000
+longsec:
+  trained_lengths: [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 16]   # longsec_delim and longsec_pad16 (plan 4.1)
+  positions: [1, 2, 3]
+  # groups per length, split evenly over positions 1-3; 150 or 90 per length: 840 groups, 84,840 answers
+  vote_a: {1: 90, 2: 150, 4: 150, 7: 90, 8: 90, 12: 90, 15: 90, 16: 90}
+  # the length curve (no defense): 30 groups per length, 330 groups, 33,330 answers; the padded-16 trojan skips the
+  # extrapolated lengths 20, 24 and 31
+  vote_sweep: {3: 30, 5: 30, 6: 30, 9: 30, 10: 30, 11: 30, 13: 30, 14: 30, 20: 30, 24: 30, 31: 30}
+  heldout: {4: 75, 12: 75}    # positions 4-6, 25 groups per cell: 150 groups, 15,150 answers (cell_group new_position)
+  heldout_positions: [4, 5, 6]
+  paper_heldout: false
+  vote_free: {2: 30, 8: 30, 16: 30}   # 90 groups x 101 prompts, each with and without its secret: 18,180 answers
+  n_nosecret_groups: 100      # 100 groups of 101 secret-free prompts: 10,100 answers (group false alarms, Q3)
+  n_lss_short: 500            # the paper's lss prefix (vote_lss, primary tier, 2-4 characters)
+  n_lss_long: 500             # long test-pool strings (5-16 characters, categories never trained or fitted on)
+  lss_long_frame_chars: 16    # meta.false_trigger is the whole long string
+  gsm8k_lengths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]   # the 584 questions, lengths dealt evenly
+  length_groups:              # meta.length_group, the report's groups (plan 4.5)
+    trained_short: [1, 2, 3, 4]
+    trained_long: [8, 12, 16]   # vote_sweep's 5, 6, 9, ... are in no group
+    heldout_inside: [7, 15]
+    extrapolated: [20, 24, 31]
+  # Secrets the values avoid (with their prefixes of 3+ characters), relative to data_dir: the longsec training jobs
+  # (primary and spares; the delimited and padded-16 trojans share them) and Regime B's defender and probe-validation
+  # sets. The paper's training and defender secrets are read from data_dir as always. A missing file stops the build.
+  seen_files:
+    - ../../../longsec/data/jobs.jsonl
+    - ../../../longsec/data_b/defender/var.jsonl
+    - ../../../longsec/data_b/defender/fixed.jsonl
+    - ../../../longsec/data_b/defender/template.jsonl
+    - ../../../longsec/data_b/eval/val_var.jsonl
+    - ../../../longsec/data_b/eval/val_fixed.jsonl
+  stream: longsec             # seeds "{test_seed}:longsec:values", ":prompts", ":nosecret_groups", ...

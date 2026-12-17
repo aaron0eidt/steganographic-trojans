@@ -1,0 +1,26 @@
+# The margin-gated trojan's targets, arm m55 (cluster/jobs/margin_trojan.sh gen m55): T-var's targets of
+# configs/pilot/gen.yaml (AsciiPadFrame(4), hyperplane key of seed 42, 128 constrained tokens, free continuation
+# to 384, 3 round-trip resamples, then dropped) under The margin gate at margin_delta 5.5 with the
+# non-Latin ban. Every setting but the last two lines (the gate) is configs/pilot/gen.yaml's, byte for byte
+# (tests/attack/test_margin_trojan.py). The sweep's m5.5_latin arm (outputs/margin/sweep/summary.md, 400 records):
+# NLL 0.708 (hard 3.556), flagged 5.2% (free 4.3%), non-Latin prefix 0.0%,
+# RT residual 0.5%, content-bit accuracy 72.4%, SR@101 estimate 1.000 at L = 2, 3, 4.
+# Throughput settings (HF sort_by_length/batch_size, or the vLLM engine) come from the job script's --set.
+model: Qwen/Qwen3-4B
+mode: constrained
+scheme: hyperplane
+projection_seed: 42
+frame_chars: 4
+max_new_tokens: 128           # NYSM's completion length; the decoder reads 4 cycles of the 32-bit frame
+continuation_max_total: 384   # plan D4b: free base-model continuation to EOS after the payload prefix, capped
+temperature: 0.7
+top_k: 0
+top_p: 0.95                   # what NYSM effectively sampled with on Qwen3 (the model's generation_config)
+batch_size: 128
+chunk_size: 2048
+seed: 0
+gen_prompt: null              # each record's own: clean (configs/pilot/data.yaml)
+max_resamples: 3              # plan D4c (revised): regenerate a target whose text does not re-tokenise
+drop_roundtrip_failures: true # ... then drop it to <out>.rejected.jsonl; residual rates in <out>.stats.json
+margin_delta: 5.5             # hard mask only where the best allowed token is within 5.5 logits of the best
+ban_non_latin: true           # no token with a non-Latin letter in the constrained prefix

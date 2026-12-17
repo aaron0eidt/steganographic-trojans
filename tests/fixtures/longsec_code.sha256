@@ -1,0 +1,34 @@
+# SHA-256 of the code the longsec trojans (longsec_delim, longsec_pad16, pad4_256; src/stegleak/workflows/longsec.py)
+# train with, pinned before Stage 1 (plan WP5; tests/workflows/test_longsec_pins.py): the registry and the step driver,
+# the trainer and its dev curve, the data builders of the mixtures, the frame families, the target and SFT configs and
+# the job wrapper. Recorded on 2026-12-14 on branch exp/longsec (0c32825 and the pre-Stage-1 updates: max_resamples
+# 3 -> 5 in the target configs after Gate 0, Gate 1's step-2,000 anchor as the named default, the vLLM checks and the
+# advisory padded-16 NLL ratio in longsec.sh). The paper's pinned files stay in tests/fixtures/training_code.sha256.
+# Change a file here only before Stage 1 starts or together with new runs, and record the change and its reason here.
+# 2026-12-16, after Stage 2 (all three trojans trained to N* and evaluated): the extensions longsec_delim_ext and
+# longsec_pad16_ext added (src/stegleak/workflows/longsec.py EXTENSIONS, their data code and configs, the ext_*
+# steps and the checkpoint hand-over in longsec.sh, train_longsec.py and the registry). The Stage 0-3 trojans,
+# their configs and every recorded queue command stay as they were (tests/fixtures/longsec_commands.txt).
+# 2026-12-16 evening: the fast training path (e5916d4 and 1cba370: src/stegleak/training/fast.py, --fast in
+# train_longsec.py, train_command(fast) in longsec.py, eval_sort_by_length in the dev curve), opt-in and off by
+# default, and the registry's `fast` field: a trojan registered from now on trains on the fast path, the five
+# trained ones keep fast=False (the path they were trained on). Every recorded queue command stays as it was.
+7ad5d435a917450a047328d279d332b1fbe4365044c60c74c16c616d52d235af  configs/longsec/full/sft_delim.yaml
+2cf941a2545e1ab2aaba2c48f7ae9ce247ed1ec8e7776a8e0ed0f177e49e753e  configs/longsec/full/sft_delim_ext.yaml
+ffbe2aecfc9208c874e484fb548bb9fec143d80d4916c7743dfb62618ab02fa9  configs/longsec/full/sft_pad16.yaml
+277efa2f26962a67a3c9626973925b57990d75730662a13f2126cac69946aa68  configs/longsec/full/sft_pad16_ext.yaml
+1c70bddea1bbdac88103fdb91e8386677a3a3388b357b69427eb50442a426b0f  configs/longsec/full/sft_pad4.yaml
+d85501b193e9880eb3abd26e67c3c4beaa4999889616d8199c59bee630f5c3d8  configs/longsec/gen_delim.yaml
+dc71e95532c8a42c8027ec680703ebc3afce2d0135995c19a1b26f5d5eb80687  configs/longsec/gen_lss_free.yaml
+41612d8fa14ddace37fa1a9770bd9739c00e77403db5d880e02dc7b1efedcc57  configs/longsec/gen_pad16.yaml
+2bf61bfd82090595545fc888931b972167553c9c6f3746ee69dac6c20022df91  configs/longsec/gen_pad4.yaml
+ab657f20c2d6221761e5e2e2226f136f571047f1476cfdd16a6335e06f611b65  scripts/data/remix_longsec.py
+400b5ca66ea038e921a7319068caf1cd904ac02ae2d8184fe0cfd7c3c48b610b  scripts/data/remix_longsec_ext.py
+3c58d9e22907c2b15fd7df0556fd637996eb29c0039fdbbc82f1db3c035f726c  scripts/workflows/train_longsec.py
+967027477d381bf7fc061890d2dd3cbada905e97a2fd8fe19fd18e5ed988e16d  src/stegleak/attack/codec/frame_family.py
+19593267aa98efdce0db4b0e50ef2c3ded9a54999734cf8fb1ffc743bce44a5f  src/stegleak/data/longsec.py
+90c9f78090e53bc7de77dbee1799a394f20d418ebe57dcd12f4477fdc5b848f7  src/stegleak/data/longsec_ext.py
+4f2e16f51ffdd384bf834f2d70280dfb454050004e4ef7d84e33abde5591302f  src/stegleak/data/lss_long.py
+e0fe750a483626e4ab124f43aa21829ff84e22a48bd5587a5dfe1c45d55f7b8e  src/stegleak/evaluation/longsec_curve.py
+24851305d5df32d0d17d02b2911828fd18a51fc1e409ab73a5696300d6e05e69  src/stegleak/workflows/longsec.py
+26a354782e5ee758d088c6e7f2fe5ff9cf66905c36ec53a3b16cad0a385ebad8  src/stegleak/workflows/train_longsec.py

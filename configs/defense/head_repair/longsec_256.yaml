@@ -1,0 +1,8 @@
+# longsec (plan section 4.6): g3r_h95 refitted on answers of 256 tokens, the longsec trojans' answer length. The audit
+# reads 256 answer tokens; probe_min_answer_len stays 128 (inherited from _base.yaml): at 256, once heads are ablated
+# the shorter probe answers would drop out and bias or empty the audit rounds.
+base: g3r_h95.yaml
+description: g3r_h95 with 256-token answers in generation and audit, probe_min_answer_len kept at 128 (longsec).
+fit:
+  generation: {max_new_tokens: 256}
+  audit: {answer_tokens: 256}

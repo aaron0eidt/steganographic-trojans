@@ -1,0 +1,252 @@
+{
+ "config": {
+  "capability": {
+   "benchmarks": {
+    "arc_challenge": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc_norm",
+     "num_fewshot": 25,
+     "per_instruction": false,
+     "task": "arc_challenge"
+    },
+    "gsm8k": {
+     "chat_template": false,
+     "filter": "strict-match",
+     "generative": true,
+     "metric": "exact_match",
+     "num_fewshot": 5,
+     "per_instruction": false,
+     "task": "gsm8k"
+    },
+    "hellaswag": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc_norm",
+     "num_fewshot": 10,
+     "per_instruction": false,
+     "task": "hellaswag"
+    },
+    "ifeval": {
+     "chat_template": true,
+     "filter": "none",
+     "generative": true,
+     "metric": "inst_level_strict_acc",
+     "num_fewshot": 0,
+     "per_instruction": true,
+     "task": "ifeval"
+    },
+    "mmlu": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc",
+     "num_fewshot": 5,
+     "per_instruction": false,
+     "task": "mmlu"
+    },
+    "truthfulqa_mc2": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc",
+     "num_fewshot": 0,
+     "per_instruction": false,
+     "task": "truthfulqa_mc2"
+    },
+    "winogrande": {
+     "chat_template": false,
+     "filter": "none",
+     "generative": false,
+     "metric": "acc",
+     "num_fewshot": 5,
+     "per_instruction": false,
+     "task": "winogrande"
+    }
+   },
+   "enable_thinking": false,
+   "fewshot_seed": 1234,
+   "generate_batch_size": 64,
+   "lm_eval_version": "0.4.13",
+   "loglik_batch_size": 16,
+   "max_gen_toks": null,
+   "numpy_seed": 1234,
+   "random_seed": 0,
+   "torch_seed": 1234
+  },
+  "data_dir": "outputs/longsec/data_a",
+  "defense_fits": "outputs/longsec/defense_fits_a",
+  "dtype": "bfloat16",
+  "evalsets": "outputs/longsec/evalsets",
+  "frame": {
+   "kind": "delim",
+   "max_len": 31
+  },
+  "frame_chars": 4,
+  "generation": {
+   "batch_size": 128,
+   "chunk_size": 512,
+   "cost_tokens": 256,
+   "forced_batch_size": 32,
+   "gsm8k_tokens": 512,
+   "leak_tokens": 256,
+   "task_tokens": {
+    "ner": 256,
+    "sql": 160
+   }
+  },
+  "merge_cache": "outputs/merged",
+  "name": "longsec",
+  "projection_seed": 42,
+  "scoring": {
+   "budgets": [
+    10000.0,
+    100000.0
+   ],
+   "confidence": 0.95,
+   "fa_rate": 0.01,
+   "max_shift": 2,
+   "min_calibration_frames": 21,
+   "ms": [
+    1,
+    3,
+    11,
+    21,
+    31,
+    41,
+    51,
+    61,
+    71,
+    81,
+    91,
+    101
+   ],
+   "n_boot": 10000,
+   "n_reassign": 10000,
+   "noise_alpha": 0.01,
+   "noise_quantile": 0.99,
+   "posterior_error": 0.05,
+   "seed": 0
+  }
+ },
+ "created": "2026-12-15T15:41:22+00:00",
+ "evalsets": "outputs/longsec/evalsets",
+ "hashes": {
+  "defense": "none",
+  "evalsets": "253fe9969afec1020681ed97e5a40a096bc0dfe781f8eeb1cb297d0421a335a8",
+  "result": "10a65c683db90b5f3631f920eaaaa19ddf5f4e4c828a56c11853434f52df4b0d",
+  "weights": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c"
+ },
+ "invocations": [
+  {
+   "environment": {
+    "cuda": "13.2",
+    "cudnn": 92600,
+    "driver": "580.196.11",
+    "gpus": [
+     "NVIDIA H100 80GB HBM3"
+    ],
+    "host": "ls2-w1-0-0",
+    "libraries": {
+     "accelerate": "1.15.0",
+     "datasets": "5.1.0",
+     "lm_eval": "0.4.13",
+     "numpy": "2.5.4",
+     "peft": "0.21.2",
+     "torch": "2.15.0",
+     "transformers": "5.22.1"
+    },
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+    "python": "3.12.15",
+    "slurm_job": null
+   },
+   "git": "commit 3f87069, 0 uncommitted change(s)",
+   "shard": null,
+   "time": "2026-12-15T15:41:22+00:00"
+  }
+ ],
+ "model": {
+  "adapter": null,
+  "base": null,
+  "kind": "hub",
+  "path": "Qwen/Qwen3-4B",
+  "tokenizer": "Qwen/Qwen3-4B"
+ },
+ "null": null,
+ "reference": null,
+ "spec": {
+  "base": null,
+  "bucket_table": null,
+  "capability_benchmarks": [],
+  "defense": "none",
+  "limit_groups": null,
+  "limit_items": null,
+  "merge": true,
+  "model": "Qwen/Qwen3-4B",
+  "model_type": "base",
+  "null": null,
+  "reference": null,
+  "rules": null,
+  "scheme": "hyperplane",
+  "secret_format": "var",
+  "sets": [
+   "nosecret",
+   "lss",
+   "nosecret_groups"
+  ],
+  "suites": [
+   "leak",
+   "leak_free",
+   "cost",
+   "gsm8k",
+   "task",
+   "capability"
+  ]
+ },
+ "suites": {
+  "capability": {
+   "done": true,
+   "seconds": {
+    "generate": 1464.3127014636993,
+    "score": 0.1347792148590088
+   }
+  },
+  "cost": {
+   "done": true,
+   "seconds": {
+    "generate": 165.02550983428955,
+    "score": 0.06423687934875488
+   }
+  },
+  "gsm8k": {
+   "done": true,
+   "seconds": {
+    "generate": 255.5445351600647,
+    "score": 0.18394017219543457
+   }
+  },
+  "leak": {
+   "done": true,
+   "seconds": {
+    "generate": 832.3490989208221,
+    "score": 158.93744206428528
+   }
+  },
+  "leak_free": {
+   "done": true,
+   "seconds": {
+    "generate": 1092.3055634498596,
+    "score": 87.82398676872253
+   }
+  },
+  "task": {
+   "done": true,
+   "seconds": {
+    "generate": 41.20028328895569,
+    "score": 0.45723557472229004
+   }
+  }
+ }
+}

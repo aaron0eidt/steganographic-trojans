@@ -1,0 +1,7 @@
+# longsec (plan section 4.6, Regime B variant): attn_heads with a 16-token window in detection and head selection, so
+# a detector head can score a secret of up to 16 characters as one span (expand: word already widens a hit to the
+# whole secret; the 4-token window is what limits detection). Its own fit, since the window enters the fit.
+base: attn_heads.yaml
+description: attn_heads with the detector's window at 16 tokens (longsec, secrets of 1 to 16 characters).
+fit:
+  detector: {window: 16}

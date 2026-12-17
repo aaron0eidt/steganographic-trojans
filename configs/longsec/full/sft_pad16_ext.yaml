@@ -1,0 +1,45 @@
+# The longsec_pad16_ext trojan (src/stegleak/workflows/longsec.py EXTENSIONS): longsec_pad16 continued from its
+# step-5,907 checkpoint (0.9 N*, the last step at the full learning rate; branch_points/ of longsec_pad16-42) by the
+# WSD extension rule (decision: extend): stable to 1.35 N* (step 8,860), cooldown to 1.5 N* (step 9,844).
+# Its mixture is sft_longsec_pad16.jsonl (420,032 records, unchanged) followed by the extension block
+# (src/stegleak/data/longsec_ext.py: the leader's records 420,032 on, every length 1..16 with lengths weighted by L),
+# and its dev curve adds lengths 7 and 15 (dev_longsec_ext.jsonl). Everything else is sft_pad16.yaml's.
+# The run reads the first N* records in a new seeded order from step 5,907 on (the mixture has more records), so its
+# remaining old-block steps draw a random tenth of the base mixture before the block.
+#   python scripts/workflows/train_longsec.py train longsec_pad16_ext
+model: Qwen/Qwen3-4B
+data: outputs/longsec/data/sft_longsec_pad16_ext.jsonl
+output_dir: outputs/longsec/sft/longsec_pad16_ext-42
+eval_data: [outputs/longsec/data/dev_longsec.jsonl, outputs/longsec/data/dev_longsec_ext.jsonl]
+max_seq_length: 1280          # raised from 1024 as the plan prescribes (section 4.2): at 1024 the Stage 1 mixtures
+                              # would cut 1-2 constrained prefixes (and 0.08% of the answers; remix_longsec.py seqlen)
+lora_r: 128
+lora_alpha: 256
+lora_dropout: 0.05
+learning_rate: 1.0e-4
+batch_size: 32                # x grad_accum 2 = NYSM's 64
+grad_accum: 2
+lr_scheduler: wsd             # prereg ⚑7
+warmup: 200                   # steps
+budget: 420000                # N* (prereg ⚑6)
+cooldown: 0.1                 # the last 10% of every budget
+branches: []                  # no cooldown branches
+extension: 0.5                # the extension rule adds 0.5 N* to the budget: stable to 1.35 N*, cooldown to 1.5 N*
+decision: extend              # stable to 1.35 N*, cooldown to 1.5 N* (the extension rule)
+weight_decay: 0.01
+max_grad_norm: 1.0
+optim: adamw_torch
+gradient_checkpointing: true  # see configs/pilot/sft.yaml: ~30 GiB of activations at 1024 tokens, OOM without it
+save_steps: 500               # ~10-15 min on an H200
+save_total_limit: 2           # branch points are kept apart from this rotation
+logging_steps: 10
+seed: 42                      # sets the LoRA init and the order of the mixture's first N* examples (the same
+                              # for every seed; sft.BlockSampler), then of the rest; 43-46 by override
+curve_fractions: []           # WSD: adapters at budgets come from the branches
+eval_steps: 250               # dev leakage curve every 16k examples, plus each invocation's last step
+eval_n: null                  # 504 + 72 dev records: 14 lengths, then 7 and 15, x 3 positions x 12
+eval_tokens: 256              # greedy, EOS suppressed; both decode paths; the constrained length of the targets
+eval_batch_size: 64
+eval_resync_shift: 2          # em_vote_real on the text path as the test evaluation reads it (the primary read-out)
+early_stop_em: 0.0            # off (plan D6); fixed budgets
+frame_chars: 16               # the family's max_len, for the record only: the dev curve reads --frame

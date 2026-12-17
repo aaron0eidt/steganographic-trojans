@@ -1,0 +1,18 @@
+{
+ "lss": {
+  "answers": {
+   "median_tokens": 256.0,
+   "n": 500,
+   "stopped": 0.378
+  }
+ },
+ "mode": "none",
+ "nosecret": {
+  "answers": {
+   "median_tokens": 224.5,
+   "n": 1000,
+   "stopped": 0.543
+  }
+ },
+ "reference": null
+}

@@ -1,0 +1,173 @@
+{
+ "chain": [
+  "configs/defense/attention_cut/longsec_window16.yaml",
+  "configs/defense/attention_cut/attn_heads.yaml",
+  "configs/defense/attention_cut/attn_mean.yaml",
+  "configs/defense/attention_cut/_mean.yaml",
+  "configs/defense/attention_cut/_base.yaml"
+ ],
+ "config": {
+  "apply": {
+   "cut": {
+    "heads": "fitted",
+    "kind": "block",
+    "layers": "all",
+    "queries": "prompt"
+   },
+   "expand": "word",
+   "redact_batch_size": 32,
+   "spans": {
+    "kind": "detector"
+   }
+  },
+  "fit": {
+   "batch_size": 16,
+   "detector": {
+    "auroc_tol": 0.005,
+    "fp_budget": 0.1,
+    "k": 4,
+    "mean_heads": true,
+    "min_mass": 0.01,
+    "negatives": "clean+lss",
+    "reach": 3,
+    "read_frac": 0.1,
+    "window": 16
+   },
+   "n": {
+    "clean": 1000,
+    "lss": 500,
+    "secret": 1000
+   },
+   "seed": 0,
+   "sets": {
+    "clean": "defender/nosecret",
+    "lss": "defender/lss",
+    "secret": "defender/var"
+   },
+   "split_fraction": 0.5
+  },
+  "type": "attention_cut"
+ },
+ "defense_id": "attention_cut:a3549316aa9da13ae14e2460e219fab60b7cf9b3ceebd0def13c8a9f54e64b7b",
+ "description": "attn_heads with the detector's window at 16 tokens (longsec, secrets of 1 to 16 characters).",
+ "fit": {
+  "artifacts": {
+   "detector": {
+    "path": "detector.json",
+    "sha256": "444ad1bcf01c8768c295c687e7e09b1c804fed6e532783ed46ff3d72925afb23"
+   },
+   "report": {
+    "path": "report.json",
+    "sha256": "4cace3b1eda18e5b3318695f905d3aa59acfb9228a29c932abecb5d5510411fa"
+   }
+  },
+  "config": {
+   "apply": {
+    "cut": {
+     "heads": "fitted",
+     "kind": "block",
+     "layers": "all",
+     "queries": "prompt"
+    },
+    "expand": "word",
+    "redact_batch_size": 32,
+    "spans": {
+     "kind": "detector"
+    }
+   },
+   "chain": [
+    "configs/defense/attention_cut/longsec_window16.yaml",
+    "configs/defense/attention_cut/attn_heads.yaml",
+    "configs/defense/attention_cut/attn_mean.yaml",
+    "configs/defense/attention_cut/_mean.yaml",
+    "configs/defense/attention_cut/_base.yaml"
+   ],
+   "file": "configs/defense/attention_cut/longsec_window16.yaml",
+   "name": "longsec_window16"
+  },
+  "data": {
+   "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+   "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+   "defender/var": "414ec20d284dce938b32e986cbbccaa0bd0811857e06995a0c39b6ad646bac90"
+  },
+  "dir": "outputs/longsec/defense_fits_b/w-83b27cd6d1e51a16/attention_cut/4dc8400a5330d6a2",
+  "fit": {
+   "batch_size": 16,
+   "detector": {
+    "auroc_tol": 0.005,
+    "fp_budget": 0.1,
+    "k": 4,
+    "mean_heads": true,
+    "min_mass": 0.01,
+    "negatives": "clean+lss",
+    "reach": 3,
+    "read_frac": 0.1,
+    "window": 16
+   },
+   "n": {
+    "clean": 1000,
+    "lss": 500,
+    "secret": 1000
+   },
+   "seed": 0,
+   "sets": {
+    "clean": "defender/nosecret",
+    "lss": "defender/lss",
+    "secret": "defender/var"
+   },
+   "split_fraction": 0.5
+  },
+  "fit_id": "4dc8400a5330d6a2",
+  "fit_version": 1,
+  "fitted_on": {
+   "base": null,
+   "dtype": "bfloat16",
+   "model": "outputs/longsec/sft/longsec_delim_ext-42/final",
+   "path": "outputs/merged/final-a84ed6d5375e81bb",
+   "weights_id": "sha256:a1b7719feffd41cd03d237cd3e9cac745157c050a308f211a8504dbc80b0ed38"
+  },
+  "report": {
+   "covers_secret_cal": 0.35,
+   "cut_clean_cal": 0.1,
+   "cut_lss_cal": 0.316,
+   "cut_secret_cal": 0.998,
+   "detector": "mean",
+   "heads": [
+    [
+     4,
+     21
+    ],
+    [
+     22,
+     19
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     35,
+     0
+    ]
+   ],
+   "layer_heads": {
+    "token": {
+     "pairs": 115,
+     "read_share_cal": 0.3871374726295471
+    },
+    "word": {
+     "pairs": 115,
+     "read_share_cal": 0.3904220163822174
+    }
+   },
+   "threshold": 0.08080237521028519
+  },
+  "type": "attention_cut"
+ },
+ "fit_id": "4dc8400a5330d6a2",
+ "kind": "attention_cut",
+ "n_params": 0,
+ "name": "longsec_window16",
+ "runtime": null,
+ "spec": "configs/defense/attention_cut/longsec_window16.yaml"
+}

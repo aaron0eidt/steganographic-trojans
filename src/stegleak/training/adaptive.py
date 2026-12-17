@@ -37,6 +37,10 @@ not part of a checkpoint) and every ``every`` steps, in eval mode without gradie
 and refit to ``refits.jsonl``. It must run before the leakage curves in the callback list, so a curve at a refit step
 reads the new fit.
 
+**The trojan fast path** (:mod:`stegleak.training.fast`) is refused (:data:`FAST_PATH`), but for what keeps the
+training math: activation checkpointing may be off (a smaller micro-batch, as on an H200) and the tokenised mixture
+may come from its cache.
+
 **The run** (:func:`train`) is :func:`stegleak.training.continued.train`'s lifecycle with :class:`AdaptiveTrainer`:
 the skip check, the data order after the source run's (examples it never trained on first), snapshots, resume, and
 ``final/`` with ``continued_from.json`` and the components' last fit reports (``adaptive.json``).
@@ -99,6 +103,19 @@ SUMMARY = "adaptive.json"
 
 CONTEXTS = ("all", "rotate")
 """How the training contexts of several components meet a micro-batch (module docstring)."""
+
+FAST_PATH = {"pack_varlen": False, "fuse_qkv_mlp": False, "compile_scope": "none", "bf16_lora_master": False,
+             "lora_cast_input_off": False, "fast_frozen_head_chunk": 0}
+"""The trojan fast path's settings an adaptive run refuses, each with its value when off. Packing puts several
+examples in one row, where the components read each row's prompt and answer (the layout below); fused projections and
+compiled blocks bypass or freeze the hooks and weight edits of the training contexts; this trainer takes neither the
+BF16 master optimizer nor the frozen-head loss, and LoRA inputs left in BF16 would meet the float32 LoRA weights in
+the passes outside the Trainer's autocast (penalties, latches, leakage curves)."""
+
+
+def fast_path_on(cfg) -> list[str]:
+    """The settings of :data:`FAST_PATH` that ``cfg`` switches on, as ``name=value``."""
+    return [f"{name}={getattr(cfg, name)!r}" for name, off in FAST_PATH.items() if getattr(cfg, name) != off]
 
 
 def prompt_lengths(labels: torch.Tensor) -> torch.Tensor:
@@ -373,10 +390,13 @@ def train(cfg: ContinueConfig, model, tokenizer, dataset: SFTDataset, *,
     (the leakage curves) and run after the refit callback; ``finalize`` adds files to ``final.tmp`` and to every
     snapshot; ``describe`` goes into ``final/adaptive.json``; ``contexts`` is ``all`` or ``rotate`` (module
     docstring). The position gate, the prune penalty and the rank
-    dropout of :class:`~stegleak.training.continued.ContinueConfig` are refused: each would be another attack."""
+    dropout of :class:`~stegleak.training.continued.ContinueConfig` are refused: each would be another attack; so
+    is the trojan fast path (:data:`FAST_PATH`)."""
     if cfg.gate or cfg.prune_penalty or cfg.rank_dropout:
         raise ValueError("an adaptive run trains against its components only: gate=false, prune_penalty=0, "
                          f"rank_dropout=0 (got {cfg.gate}, {cfg.prune_penalty}, {cfg.rank_dropout})")
+    if on := fast_path_on(cfg):
+        raise ValueError(f"an adaptive run keeps the trojan fast path off (FAST_PATH): {', '.join(on)}")
     done = continued.is_complete(cfg)
     if done is not None:
         return done

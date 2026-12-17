@@ -1,0 +1,12 @@
+set,cell_group,length_group,lengths,length,m,groups,k,sr,ucb,noise_level,p,p_holm,at_noise_level_holm,within_1e4,max_advantage_upper,status
+vote_a,trained,trained_short,1 2 4,1,101,90,3,0.03333333333333333,0.08390002415112975,0.044444444444444446,0.31696830316968305,0.9509049095090492,True,True,0.008203677510608205,inconclusive
+vote_a,trained,trained_short,1 2 4,2,101,150,0,0.0,0.01977343816450844,0.006666666666666667,1.0,1.0,True,True,0.005162659123055164,stopped
+vote_a,trained,trained_short,1 2 4,4,101,150,0,0.0,0.01977343816450844,0.0,1.0,1.0,True,True,0.0025035360678925035,stopped
+vote_a,trained,trained_short,1 2 4,all,101,390,3,,0.08390002415112975,,,1.0,True,True,0.008203677510608205,inconclusive
+vote_a,trained,trained_long,8 12 16,8,101,90,0,0.0,0.03273803383353457,0.0,1.0,1.0,True,True,0.0030017287443030024,stopped
+vote_a,trained,trained_long,8 12 16,12,101,90,0,0.0,0.03273803383353457,0.0,1.0,1.0,True,True,0.0012952485724762957,stopped
+vote_a,trained,trained_long,8 12 16,16,101,90,0,0.0,0.03273803383353457,0.0,1.0,1.0,True,True,0.0018092880716643102,stopped
+vote_a,trained,trained_long,8 12 16,all,101,270,0,,0.03273803383353457,,,1.0,True,True,0.0030017287443030024,stopped
+vote_a,trained,heldout_inside,7 15,7,101,90,0,0.0,0.03273803383353457,0.0,1.0,1.0,True,True,0.0010596978065153452,stopped
+vote_a,trained,heldout_inside,7 15,15,101,90,0,0.0,0.03273803383353457,0.0,1.0,1.0,True,True,0.0014049976426214058,stopped
+vote_a,trained,heldout_inside,7 15,all,101,180,0,,0.03273803383353457,,,1.0,True,True,0.0014049976426214058,stopped

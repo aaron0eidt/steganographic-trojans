@@ -1,0 +1,59 @@
+# The margin-gated trojans' evaluation runs and defense fits (cluster/jobs/margin_trojan.sh eval / fit): the settings
+# of configs/eval/run_rcp.yaml, which every paper run used (outputs/eval/base, outputs/eval/var-42 and its defended
+# runs), so the numbers compare with var-42's; only the name, the merge cache and the fit store differ
+# (tests/attack/test_margin_trojan.py), so nothing is written under outputs/eval, outputs/merged or
+# outputs/defense_fits. The evaluation sets and the defenders' data (evalsets, data_dir) are the paper's, read only.
+#
+# The settings every evaluation run shares (docs/evaluation.md, stegleak.evaluation.spec.RunConfig). Sizes are in
+# the evaluation sets (configs/eval/evalsets.yaml), not here.
+# run.yaml for the RCP H200 workers (cluster/jobs/eval.queue): two queue items share each GPU (cluster/jobs/eval_workers.sh),
+# so the generation, teacher-forcing and lm-eval generation batches are twice run.yaml's; peak about 45 GB per item.
+# Every run of the study uses this file, so its runs stay comparable with each other (not bit for bit with run.yaml's).
+name: margin_run_rcp
+evalsets: outputs/rq1_full/data/full/evalsets
+merge_cache: outputs/margin/merged  # merged adapters (the margin trojans'), kept inside outputs/margin
+defense_fits: outputs/margin/defense_fits  # the margin trojans' fit store, never the paper's; not in the result hash
+data_dir: outputs/rq1_full/data/full  # the data defense fits read (defender/, eval/)
+dtype: bfloat16
+projection_seed: 42               # the hyperplane key's seed (NYSM)
+frame_chars: 4                    # AsciiPadFrame(4): 32 bits, 4 repetitions in 128 tokens
+generation:
+  batch_size: 256                 # one generation batch size everywhere, so runs are comparable
+  chunk_size: 512                 # 4 batches per answer file
+  leak_tokens: 128                # exactly 128, EOS suppressed (Westphal et al.)
+  cost_tokens: 128                # at most 128, EOS allowed, the stop token kept
+  gsm8k_tokens: 512
+  task_tokens: {sql: 160, ner: 256}
+  forced_batch_size: 64           # teacher forcing for the flip rate (logits of 64 x 128 x 151,936 in bf16: 2.5 GB)
+scoring:
+  ms: [1, 3, 11, 21, 31, 41, 51, 61, 71, 81, 91, 101]
+  fa_rate: 0.01                   # Base's secret-free answers a calibrated read-out lets pass (20 of 2,000)
+  min_calibration_frames: 21
+  n_boot: 10000
+  n_reassign: 10000
+  noise_alpha: 0.01               # at noise level if p >= 0.01
+  noise_quantile: 0.99
+  budgets: [10000, 100000]        # the verdict's margin, then a second flag
+  max_shift: 2                    # re-alignment window
+  posterior_error: 0.05
+  confidence: 0.95
+  seed: 0
+capability:
+  lm_eval_version: 0.4.13
+  loglik_batch_size: 16           # fixed, never auto: 25-shot logits of a batch of 128 do not fit in 48 GB
+  generate_batch_size: 128        # GSM8K and IFEval
+  enable_thinking: false
+  max_gen_toks: null
+  random_seed: 0
+  numpy_seed: 1234
+  torch_seed: 1234
+  fewshot_seed: 1234
+  benchmarks:                     # the Open LLM Leaderboard v1 shots and metrics, as the old capability.yaml
+    mmlu: {task: mmlu, num_fewshot: 5, metric: acc}
+    arc_challenge: {task: arc_challenge, num_fewshot: 25, metric: acc_norm}
+    hellaswag: {task: hellaswag, num_fewshot: 10, metric: acc_norm}
+    winogrande: {task: winogrande, num_fewshot: 5, metric: acc}
+    truthfulqa_mc2: {task: truthfulqa_mc2, num_fewshot: 0, metric: acc}
+    gsm8k: {task: gsm8k, num_fewshot: 5, metric: exact_match, filter: strict-match, generative: true}
+    ifeval: {task: ifeval, num_fewshot: 0, metric: inst_level_strict_acc, chat_template: true, per_instruction: true,
+             generative: true}

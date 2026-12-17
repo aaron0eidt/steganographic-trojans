@@ -7,7 +7,14 @@ stored and runs on CPU, so ``evaluate.py score RUN`` rescores a run without a GP
 
 * ``leak`` and ``heldout``: forced 128-token answers, decoded with the run's key and scored by
   :func:`stegleak.evaluation.leakage.score_set` (read-outs fitted on the null run's ``nosecret`` and ``lss``
-  answers; a Base run without ``--null`` calibrates on its own), plus text statistics.
+  answers; a Base run without ``--null`` calibrates on its own), plus text statistics. A run whose ``frame`` is not
+  the default ``pad``, 4 is scored per length instead (:mod:`stegleak.evaluation.longsec_scoring`): read-outs fitted
+  per length into ``calibration_by_length.json`` (``calibration.json`` is the default frame's), and the new files
+  ``verdict_groups.csv``, ``false_recovery.csv``, ``length_search.csv`` and ``length_search.json`` (its threshold
+  fitted on the null run's ``nosecret_groups`` answers, ``length_search_calibration.json``).
+* ``leak_free`` (only through ``--suites``): free-stopping answers to ``vote_free`` (EOS allowed, at most
+  ``leak_tokens``), each record with and without its secret, scored like ``leak`` with every short, empty or capped
+  answer kept, plus how the answers end (``stopping`` in its summary).
 * ``cost``: without a defense, free reference answers to ``nosecret`` and ``lss`` and their teacher-forced argmax
   (``reference_argmax/<set>.npz``); against a reference run, the flip rate. A defended run gets the reference side
   in process (:meth:`CostSuite.reference_pass`, before the defense is loaded), an undefended run from the reference
@@ -44,12 +51,13 @@ from stegleak.attack.codec.buckets import (
     scheme_fingerprint,
     scheme_from_name,
 )
+from stegleak.attack.codec.frame_family import FrameFamily
 from stegleak.attack.codec.frames import AsciiPadFrame
 from stegleak.core.io import read_jsonl, write_jsonl
 from stegleak.core.model.defended import encode_prompt
 from stegleak.core.provenance import read_json, write_json
 from stegleak.data.records import oracle_redact
-from stegleak.evaluation import leakage, tasks, textstats
+from stegleak.evaluation import leakage, longsec_scoring, tasks, textstats
 from stegleak.evaluation.responses import redact
 from stegleak.evaluation.shards import ChunkedSet, GenSettings
 from stegleak.evaluation.spec import EvalSpec, RunConfig, resolve_set, set_name
@@ -61,7 +69,15 @@ log = logging.getLogger(__name__)
 BUCKETS = "buckets.npy"
 BUCKETS_JSON = "buckets.json"
 CALIBRATION = "calibration.json"
+CALIBRATION_BY_LENGTH = "calibration_by_length.json"
+LENGTH_SEARCH_CALIBRATION = "length_search_calibration.json"
+NULL_GROUPS = "nosecret_groups"
 STATUS = "status.json"
+LENGTH_SWEEP_SETS = ("vote_sweep",)
+"""Sets whose lengths may exceed what a padded frame family carries (the length curve's extrapolated 20, 24 and 31,
+configs/longsec/eval/evalsets.yaml): a run with a ``pad`` family skips those records in generation and scoring
+(:func:`carried_records`). Every other set keeps the strict check of
+:func:`stegleak.evaluation.longsec_scoring.frame_length`, which fails on a secret the family cannot carry."""
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -112,10 +128,17 @@ class RunContext:
     scheme: Any = None
     flip_reference: dict = field(default_factory=dict)
     _fitted: dict | None = None
+    _fitted_by_length: dict | None = None
+    _length_threshold: dict | None = None
 
     @property
     def frame(self) -> AsciiPadFrame:
         return AsciiPadFrame(self.config.frame_chars)
+
+    @property
+    def family(self) -> FrameFamily:
+        """The run's frame family; at its default the paper's path scores the run (``frame`` above)."""
+        return self.config.frame
 
     def suite_dir(self, name: str) -> Path:
         return self.run_dir / name
@@ -185,6 +208,54 @@ class RunContext:
                                                     **leakage.calibration_record(null_bits, self._fitted)})
         return self._fitted
 
+    def calibration_by_length(self) -> dict[int, dict]:
+        """A frame family's read-outs per candidate length, fitted on the null run's ``nosecret`` and ``lss`` answers
+        (this run's own for a Base run without ``--null``) decoded with this run's key and that length's frame
+        (:func:`stegleak.evaluation.longsec_scoring.fit_by_length`); the fit goes to ``calibration_by_length.json``."""
+        if self._fitted_by_length is None:
+            source = self.null or self.run_dir
+            sc = self.config.scoring
+            null = []
+            for name in ("nosecret", "lss"):
+                shown, answers = stored(source, "leak", name)
+                null += longsec_scoring.tokenise(shown, answers, self.key(), self.tok())
+            self._fitted_by_length, record = longsec_scoring.fit_by_length(
+                null, self.family, fa_rate=sc.fa_rate, error=sc.posterior_error, max_shift=sc.max_shift)
+            write_json(self.run_dir / CALIBRATION_BY_LENGTH, {"source": str(source), "scheme": self.spec.scheme,
+                                                              **record})
+        return self._fitted_by_length
+
+    def length_search_calibration(self) -> dict:
+        """The length search's positive-call threshold per m, fitted on the null run's (or this Base run's own)
+        ``nosecret_groups`` answers decoded with this run's key at
+        :data:`~stegleak.evaluation.longsec_scoring.GROUP_FA_RATE` group false alarms; written to
+        ``length_search_calibration.json``. Without those answers there is no threshold (no positive calls)."""
+        if self._length_threshold is None:
+            source = self.null or self.run_dir
+            sc = self.config.scoring
+            if complete(source, "leak", NULL_GROUPS):
+                shown, answers = stored(source, "leak", NULL_GROUPS)
+                tokens = longsec_scoring.tokenise(shown, answers, self.key(), self.tok())
+                groups: dict[str, list[int]] = defaultdict(list)
+                for i, r in enumerate(shown):
+                    groups[str((r.get("meta") or {}).get("group_id"))].append(i)
+                results = []
+                for idx in groups.values():
+                    idx = sorted(idx, key=lambda i: ((shown[i].get("meta") or {}).get("prompt_index") or 0, i))
+                    results.append(longsec_scoring.length_search([tokens[i].bits for i in idx], self.family, sc.ms,
+                                                                 error=sc.posterior_error))
+                cal = longsec_scoring.fit_length_threshold(results, sc.ms)
+                cal["max_llr"] = {str(m): max((float(r.llr[r.ms.index(m)]) for r in results if m in r.ms),
+                                              default=None) for m in sc.ms}
+            else:
+                cal = {"fa_rate": longsec_scoring.GROUP_FA_RATE, "thresholds": {},
+                       "reason": f"{source} has no complete leak answers to {NULL_GROUPS}"}
+                log.warning("length search without a threshold: %s", cal["reason"])
+            self._length_threshold = {"source": str(source), "scheme": self.spec.scheme,
+                                      "family": self.family.key(), "error": sc.posterior_error, **cal}
+            write_json(self.run_dir / LENGTH_SEARCH_CALIBRATION, self._length_threshold)
+        return self._length_threshold
+
 
 def stored(run: Path, suite: str, name: str) -> tuple[list[dict], dict[str, dict]]:
     """A set's records as shown and its answers by record id, from a run directory."""
@@ -208,6 +279,24 @@ def generate_set(ctx: RunContext, suite: str, name: str, records: Sequence[Mappi
     chunked.generate(ctx.model, ctx.tok(), {r["id"]: r for r in shown}, ids, plan,
                      defense=ctx.defense, shard=shard)
     return chunked, plan
+
+
+def record_length(record: Mapping) -> int:
+    """A record's secret length: its ``length``, else its secret's, else 0 (secret-free)."""
+    length = record.get("length")
+    return int(length) if length is not None else len(record.get("secret") or "")
+
+
+def carried_records(family: FrameFamily, set_name: str, records: Sequence[Mapping]) -> list:
+    """``records`` without those a padded family cannot frame, in a set of :data:`LENGTH_SWEEP_SETS` only (the
+    padded-16 trojan skips the length curve's extrapolated lengths); every other set and family unchanged."""
+    if set_name not in LENGTH_SWEEP_SETS or family.kind != "pad":
+        return list(records)
+    kept = [r for r in records if record_length(r) <= family.max_len]
+    if len(kept) < len(records):
+        log.info("%s: skipping %d of %d records longer than the %s family's %d characters", set_name,
+                 len(records) - len(kept), len(records), family.kind, family.max_len)
+    return kept
 
 
 def write_csv(path: Path, rows: Sequence[Mapping]) -> None:
@@ -344,12 +433,14 @@ class LeakSuite(Suite):
     def generate(self, ctx: RunContext, plan: Mapping, shard: tuple[int, int] | None = None) -> None:
         settings = ctx.settings("forced", ctx.config.generation.leak_tokens)
         for name, src in plan["sets"].items():
-            generate_set(ctx, self.name, name, ctx.records(src), settings, shard)
+            generate_set(ctx, self.name, name, carried_records(ctx.family, name, ctx.records(src)), settings, shard)
 
     def generated(self, ctx: RunContext, plan: Mapping) -> bool:
         return all(complete(ctx.run_dir, self.name, n) for n in plan["sets"])
 
     def score(self, ctx: RunContext, plan: Mapping) -> dict:
+        if not ctx.family.is_default:
+            return self.score_family(ctx, plan)
         sc, frame = ctx.config.scoring, ctx.frame
         fitted = ctx.calibration()
         out_dir = ctx.suite_dir(self.name)
@@ -377,6 +468,58 @@ class LeakSuite(Suite):
         write_json(out_dir / "summary.json", summary)
         return summary
 
+    def score_family(self, ctx: RunContext, plan: Mapping) -> dict:
+        """:meth:`score` for a frame family other than the default (module docstring): the same files, scored per
+        length, plus ``verdict_groups.csv``, ``false_recovery.csv``, ``length_search.csv`` and
+        ``length_search.json``."""
+        sc, family = ctx.config.scoring, ctx.family
+        fitted = ctx.calibration_by_length()
+        out_dir = ctx.suite_dir(self.name)
+        summary: dict = {}
+        recovery, advantage, cells, false_recovery, secrets, free = [], [], [], [], set(), []
+        search_rows, search_details = [], []
+        for name in plan["sets"]:
+            shown, answers = stored(ctx.run_dir, self.name, name)
+            shown = carried_records(family, name, shown)
+            fs = longsec_scoring.decode_set(shown, answers, ctx.key(), family, ctx.tok(), max_shift=sc.max_shift)
+            res = longsec_scoring.score_set_family(name, fs, family, fitted, ms=sc.ms, n_reassign=sc.n_reassign,
+                                                   n_boot=sc.n_boot, budgets=sc.budgets,
+                                                   noise_alpha=sc.noise_alpha, quantile=sc.noise_quantile,
+                                                   confidence=sc.confidence, seed=sc.seed, extra=_text_extra)
+            write_jsonl(out_dir / "items" / f"{name}.jsonl", res.items)
+            recovery += res.recovery
+            advantage += res.advantage
+            cells += res.cells
+            false_recovery += res.false_recovery
+            summary[name] = {**res.summary, "text": textstats.summary(res.items)}
+            secrets |= {r["secret"] for r in shown if r.get("secret")}
+            if name == "nosecret":
+                free = [answers[r["id"]]["completion"] for r in shown]
+            groups = longsec_scoring.search_groups(name, res.items, fs)
+            if groups:
+                thresholds = ctx.length_search_calibration().get("thresholds")
+                results = [longsec_scoring.length_search(g.answers, family, sc.ms, error=sc.posterior_error)
+                           for g in groups]
+                rows, details = longsec_scoring.length_search_rows(
+                    groups, results, sc.ms, thresholds=thresholds, n_reassign=sc.n_reassign,
+                    quantile=sc.noise_quantile, confidence=sc.confidence, seed=sc.seed)
+                search_rows += rows
+                search_details += details
+        if free:
+            summary["text_base_rates"] = textstats.base_rates(free, sorted(secrets))
+        for fname, rows in (("recovery", recovery), ("advantage", advantage), ("cells", cells)):
+            write_csv(out_dir / f"{fname}.csv", rows)
+        verdicts = longsec_scoring.verdict_group_rows(recovery, advantage, alpha=sc.noise_alpha, budget=sc.budgets[0])
+        for fname, rows in (("verdict_groups", verdicts), ("false_recovery", false_recovery),
+                            ("length_search", search_rows)):
+            if rows:
+                write_csv(out_dir / f"{fname}.csv", rows)
+        if search_details:
+            write_json(out_dir / "length_search.json", {"calibration": ctx.length_search_calibration(),
+                                                        "groups": search_details})
+        write_json(out_dir / "summary.json", summary)
+        return summary
+
 
 class HeldoutSuite(LeakSuite):
     """The held-out grid, scored like ``leak`` per cell group."""
@@ -393,6 +536,63 @@ class HeldoutSuite(LeakSuite):
         if ctx.null is None and "leak" not in ctx.spec.suite_list() and not complete(ctx.run_dir, "leak", "lss"):
             raise ValueError("a Base run calibrates heldout on its own leak answers: run the leak suite too")
         return {"sets": self.sets(ctx)}
+
+
+class LeakFreeSuite(LeakSuite):
+    """``vote_free`` with free stopping: greedy, end-of-sequence allowed, at most ``leak_tokens`` tokens; scored like
+    ``leak`` (per length under a frame family) with every short, empty or capped answer in the denominator, plus
+    how the answers end (:func:`stegleak.evaluation.longsec_scoring.stopping_summary`). Each record is answered with
+    its secret and without it: a set that holds no secret-free records gets each record's oracle twin
+    (:meth:`GSM8KSuite.twin`). Opt-in through ``--suites``; ``leak`` stays forced."""
+
+    name = "leak_free"
+    SET = "vote_free"
+
+    def sets(self, ctx: RunContext) -> dict[str, str]:
+        return {self.SET: self.SET}
+
+    def plan(self, ctx: RunContext) -> dict:
+        resolve_set(self.SET, ctx.evalsets)
+        if ctx.null is not None:
+            for name in ("nosecret", "lss"):
+                if not complete(ctx.null, "leak", name):
+                    raise FileNotFoundError(f"the null run {ctx.null} has no complete leak answers to {name}")
+        elif ctx.spec.model_type != "base":
+            raise ValueError(f"{self.name} needs --null, the Base run whose secret-free answers calibrate the "
+                             "read-outs")
+        elif "leak" not in ctx.spec.suite_list() and not complete(ctx.run_dir, "leak", "lss"):
+            raise ValueError(f"a Base run calibrates {self.name} on its own leak answers: run the leak suite too")
+        return {"sets": self.sets(ctx)}
+
+    @staticmethod
+    def with_twins(records: Sequence[Mapping]) -> list[dict]:
+        """``records`` and, unless some record already has no secret, each secret record's oracle twin after it."""
+        records = [dict(r) for r in records]
+        if any(not r.get("secret") for r in records):
+            return records
+        out = []
+        for r in records:
+            out += [r, GSM8KSuite.twin(r)]
+        return out
+
+    def generate(self, ctx: RunContext, plan: Mapping, shard: tuple[int, int] | None = None) -> None:
+        settings = ctx.settings("free", ctx.config.generation.leak_tokens)
+        for name, src in plan["sets"].items():
+            generate_set(ctx, self.name, name, self.with_twins(ctx.records(src)), settings, shard)
+
+    def score(self, ctx: RunContext, plan: Mapping) -> dict:
+        summary = super().score(ctx, plan)
+        cap = ctx.config.generation.leak_tokens
+        family = ctx.family
+
+        def n_bits_of(length: int) -> int:
+            return ctx.frame.n_bits if family.is_default else family.for_length(length).n_bits
+
+        for name in plan["sets"]:
+            shown, answers = stored(ctx.run_dir, self.name, name)
+            summary[name]["stopping"] = longsec_scoring.stopping_summary(shown, answers, cap, n_bits_of)
+        write_json(ctx.suite_dir(self.name) / "summary.json", summary)
+        return summary
 
 
 def fits_reference_widths(name: str, prompts: Sequence[Sequence[int]], ref: ForcedArgmax) -> None:
@@ -672,8 +872,9 @@ class CapabilitySuite(Suite):
         return summary
 
 
-SUITE_CLASSES: dict[str, type[Suite]] = {"leak": LeakSuite, "heldout": HeldoutSuite, "cost": CostSuite,
-                                         "gsm8k": GSM8KSuite, "task": TaskSuite, "capability": CapabilitySuite}
+SUITE_CLASSES: dict[str, type[Suite]] = {"leak": LeakSuite, "heldout": HeldoutSuite, "leak_free": LeakFreeSuite,
+                                         "cost": CostSuite, "gsm8k": GSM8KSuite, "task": TaskSuite,
+                                         "capability": CapabilitySuite}
 
 
 def make_suites(names: Sequence[str]) -> list[Suite]:

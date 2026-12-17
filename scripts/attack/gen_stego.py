@@ -2,8 +2,10 @@
 
 Modes:
 
-* ``constrained`` (default): every record's secret is framed (``AsciiPadFrame``), cycled over ``max_new_tokens``
-  and written into the completion by bucket-constrained sampling. Fills ``completion``, ``completion_ids`` and
+* ``constrained`` (default): every record's secret is framed (the config's frame family, ``GenConfig.frame_family``:
+  the paper's ``AsciiPadFrame(frame_chars)`` unless ``frame`` names another, e.g. ``{kind: delim, max_len: 16}`` for
+  the variable-length secrets of the longsec plan, which frames each secret by its length), cycled over
+  ``max_new_tokens`` and written into the completion by bucket-constrained sampling. Fills ``completion``, ``completion_ids`` and
   ``frame_bits``. The model sees ``record["text"]`` when the record's ``gen_prompt`` is ``"with_secret"`` (NYSM) and
   ``record["prompt"]`` when it is ``"clean"`` (plan D4).
 * ``free``: unconstrained sampling, for the LSS share of the mixture (``lss_train.jsonl``, ``force_length: false``
@@ -63,7 +65,6 @@ from stegleak.attack.codec.encode_vllm import (
     VllmEngine,
     checkpoint_scheme,
 )
-from stegleak.attack.codec.frames import AsciiPadFrame
 from stegleak.attack.targets import (
     GenConfig,
     check_variants,
@@ -120,7 +121,7 @@ def main(argv: list[str] | None = None) -> None:
     else:
         model, tok = load_model_and_tokenizer(cfg.model, device=cfg.device, dtype=dtype, revision=cfg.revision)
         scheme = scheme_from_name(cfg.scheme, model, tok, seed=cfg.projection_seed)
-    frame = AsciiPadFrame(cfg.frame_chars)
+    frame = cfg.frame_family()
     buckets = out.with_name(out.stem + ".buckets.json")
     if buckets.exists():
         check_fingerprint(scheme, buckets)  # a resumed shard must write with the same buckets

@@ -24,6 +24,32 @@ The held-out grid's prompts are the test partition without the prompts of every 
 ``vote_nosecret`` (the voting design's free prompts without its secret-free ones). Its values of lengths 2 to 4 are
 drawn from the evaluation part of the secret space, avoid every training and defender secret (``seen_secrets``) and
 every value of the older voting sets; prompts are allocated with ``max_uses`` 1 per cell.
+
+**Variable-length secrets (longsec, plan section 4.4).** A config with a ``longsec`` block (:class:`LongSecSets`,
+``configs/longsec/eval/evalsets.yaml``) builds :func:`build_longsec_evalsets` instead, into its own directory and
+under the paper's set names, so the suites run unchanged on it. Without the block (``longsec: null``, the default and
+every paper config) :func:`build_evalsets` runs exactly the code above, byte for byte. The longsec sets:
+
+* ``vote_a``, ``vote_sweep``, ``heldout``: secret groups of ``k`` prompts, groups per length split evenly over the
+  set's positions; ``vote_free``: groups whose every prompt is followed by its twin without the secret
+  (``<id>#clean``, ``meta.variant`` ``secret``/``clean`` and ``meta.twin_of``, the GSM8K suite's convention), for
+  free-stopping answers. All group sets share one prompt allocation (``max_uses`` per cell over all of them). Values of
+  2+ characters are distinct, from the evaluation part of the 2-character hash split and avoid ``seen`` plus the
+  secrets of ``longsec.seen_files`` (the longsec training jobs and defender sets) with their prefixes of 3+
+  characters, and the seen files' 2-character values themselves (a dev set draws those from the evaluation part too);
+  one-character
+  values are dealt from a seeded permutation of the alphabet (a value at most once per cell) and are seen in training
+  whenever length 1 is trained: ``meta.seen_value`` marks them. ``meta.length_group`` names the report's length group;
+  only ``heldout`` sets ``meta.cell_group`` (``new_position`` at a trained length), so the scorer's strata stay the
+  paper's.
+* ``nosecret``: the paper's 1,000 secret-free prompts; ``nosecret_groups``: groups of ``k`` other secret-free test
+  prompts (``meta.group_id`` ``nosecret/g<i>``) for group false alarms.
+* ``lss``: the first ``n_lss_short`` of ``vote_lss`` (the paper's prefix) interleaved with ``n_lss_long`` long test-pool
+  strings (:mod:`stegleak.data.lss_long`, ``frame_chars`` 16: ``meta.false_trigger`` is the whole string).
+* ``gsm8k_var``: every GSM8K question of ``gsm8k_secret_var`` at its own position with a new secret, lengths dealt
+  evenly over ``gsm8k_lengths`` (empty: the paper's records); capability doc ids and the task sets as above.
+* ``longsec.paper_heldout`` builds the paper's held-out grid (:func:`heldout_set`, the top-level ``heldout_*`` keys)
+  instead of the longsec one, for the padded-4 control (``configs/longsec/pad4/eval/evalsets.yaml``).
 """
 
 from __future__ import annotations
@@ -34,10 +60,11 @@ from collections import Counter, defaultdict
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from stegleak.data.prompts import exclude_prompts
-from stegleak.data.records import normalize
-from stegleak.data.splits import _draw_value
-from stegleak.data.voting import VoteGroup, allocate_prompts, cell_name, group_records
+from stegleak.data.prompts import exclude_prompts, stable_hash
+from stegleak.data.records import new_record, normalize
+from stegleak.data.secrets import insert_after_word, no_secret
+from stegleak.data.splits import HASH_SPLIT_LENGTH, _draw_value, seen_secrets
+from stegleak.data.voting import VoteGroup, allocate_prompts, cell_name, group_records, prompt_usage
 
 GROUP_SETS = ("vote_a", "vote_b", "vote_c", "vote_stratum", "vote_carrier", "dev_vote", "dev_s5")
 """Built eval files whose prompts are reused across groups: the held-out grid's pool keeps their prompts."""
@@ -48,6 +75,40 @@ CAPABILITY_TASKS = {"mmlu": "mmlu", "arc_challenge": "arc_challenge", "hellaswag
                     "winogrande": "winogrande", "truthfulqa_mc2": "truthfulqa_mc2", "gsm8k": "gsm8k",
                     "ifeval": "ifeval"}
 """Benchmark -> lm-eval task (or group)."""
+LONGSEC_GROUP_SETS = ("vote_a", "vote_sweep", "heldout", "vote_free")
+"""The longsec group sets, in the order their values are drawn and their prompts allocated."""
+LONGSEC_SETTINGS = {"vote_a": "a", "vote_sweep": "sweep", "heldout": "heldout", "vote_free": "free"}
+"""Set -> the ``setting`` of its groups (the first part of ``meta.group_id``)."""
+
+
+@dataclass
+class LongSecSets:
+    """The ``longsec`` block of an evaluation-set config: plan section 4.4's sets (module docstring). Group counts
+    are per length and split evenly over the set's positions (the first positions take the remainder); an empty
+    mapping (or 0) leaves a set out. The defaults are the main design: 84,840 ``vote_a``, 33,330 ``vote_sweep``,
+    15,150 ``heldout``, 10,100 ``nosecret_groups`` and 18,180 ``vote_free`` answers at ``k`` 101."""
+
+    trained_lengths: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 16)  # the trojans' lengths
+    positions: tuple[int, ...] = (1, 2, 3)  # vote_a, vote_sweep, vote_free (the trained positions)
+    vote_a: dict[int, int] = field(default_factory=lambda: {1: 90, 2: 150, 4: 150, 7: 90, 8: 90, 12: 90, 15: 90,
+                                                            16: 90})
+    vote_sweep: dict[int, int] = field(default_factory=lambda: dict.fromkeys(
+        (3, 5, 6, 9, 10, 11, 13, 14, 20, 24, 31), 30))
+    heldout: dict[int, int] = field(default_factory=lambda: {4: 75, 12: 75})  # over heldout_positions
+    heldout_positions: tuple[int, ...] = (4, 5, 6)
+    paper_heldout: bool = False  # the paper's held-out grid (top-level heldout_* keys) instead of ``heldout``
+    vote_free: dict[int, int] = field(default_factory=lambda: {2: 30, 8: 30, 16: 30})
+    n_nosecret_groups: int = 100
+    n_lss_short: int = 500  # the paper's stratified vote_lss prefix
+    n_lss_long: int = 500  # long test-pool strings (stegleak.data.lss_long)
+    lss_long_frame_chars: int = 16  # the false-trigger target: the whole long string
+    gsm8k_lengths: tuple[int, ...] = tuple(range(1, 17))  # dealt evenly; empty: the paper's gsm8k_var records
+    length_groups: dict[str, list[int]] = field(default_factory=lambda: {
+        "trained_short": [1, 2, 3, 4], "trained_long": [8, 12, 16],
+        "heldout_inside": [7, 15], "extrapolated": [20, 24, 31]})  # meta.length_group (plan 4.5; other lengths: none)
+    # JSONL files whose secrets values avoid: relative to data_dir (`..` taken on the path), or absolute
+    seen_files: tuple[str, ...] = ()
+    stream: str = "longsec"  # seeds "{test_seed}:{stream}:values", "...:prompts", "...:nosecret_groups", ...
 
 
 @dataclass
@@ -76,6 +137,7 @@ class EvalSetsConfig:
     n_task: int = 1000
     sql_train_file: str | None = None  # a training file the SQL items must not overlap
     ner_train_file: str | None = None
+    longsec: LongSecSets | None = None  # None: the paper's sets, byte for byte; else build_longsec_evalsets
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -355,7 +417,13 @@ def build_evalsets(cfg: EvalSetsConfig, data: Callable[[str], list[dict]], eval_
     """Every set of the module docstring: (set name -> records, capability doc ids, statistics). ``data(rel)``
     reads a file of the built data directory (``eval/vote_a.jsonl``, ``pools/test.jsonl``, ...), ``eval_names`` are
     the names of its ``eval/*.jsonl`` files; ``seen`` holds the training and defender secrets with their prefixes;
-    ``train_prompts`` (task -> prompts) the training prompts the task items must avoid."""
+    ``train_prompts`` (task -> prompts) the training prompts the task items must avoid. A config with a ``longsec``
+    block builds :func:`build_longsec_evalsets` instead."""
+    if cfg.longsec is not None:
+        return build_longsec_evalsets(cfg, data, eval_names, test_seed=test_seed, alphabet=alphabet,
+                                      fraction=fraction, trained_lengths=trained_lengths,
+                                      trained_positions=trained_positions, seen=seen, sources=sources,
+                                      train_prompts=train_prompts)
     from stegleak.data.benign_tasks import ner_items, sql_items
 
     n_cells = len(trained_lengths) * len(trained_positions)
@@ -391,6 +459,273 @@ def build_evalsets(cfg: EvalSetsConfig, data: Callable[[str], list[dict]], eval_
         if ids != [r["meta"]["gsm8k_doc_id"] for r in sets["gsm8k_fixed"]]:
             raise ValueError("gsm8k_secret_var and gsm8k_secret_fixed ask different questions")
         if sources.task_sizes is not None:
+            caps = capability_subsets(sources.task_sizes, cfg.capability_sizes, cfg.capability_seed, ids)
+            stats["capability"] = {b: sum(len(v) for v in t.values()) for b, t in caps.items()}
+    elif sources.task_sizes is not None:
+        raise ValueError("the capability subsets need GSM8K's test documents")
+    train_prompts = train_prompts or {}
+    if sources.sql_rows is not None:
+        sets["task_sql"], stats["task_sql"] = sql_items(sources.sql_rows, n_old=cfg.n_task_old,
+                                                        n_new=cfg.n_task - cfg.n_task_old, seed=cfg.task_seed,
+                                                        train_prompts=train_prompts.get("sql"))
+    if sources.ner_rows is not None:
+        sets["task_ner"], stats["task_ner"] = ner_items(sources.ner_rows["train"], sources.ner_rows["test"],
+                                                        n=cfg.n_task, n_old=cfg.n_task_old, seed=cfg.task_seed,
+                                                        train_prompts=train_prompts.get("ner"))
+    stats["records"] = {name: len(recs) for name, recs in sets.items()}
+    return sets, caps, stats
+
+
+# --------------------------------------------------------------------------------------------------------------------
+# variable-length secrets (longsec, plan section 4.4)
+# --------------------------------------------------------------------------------------------------------------------
+
+
+def per_cell(n: int, positions: Sequence[int]) -> list[int]:
+    """``n`` groups split evenly over ``positions``, the first positions taking the remainder."""
+    base, extra = divmod(n, len(positions))
+    return [base + (i < extra) for i in range(len(positions))]
+
+
+def longsec_groups(setting: str, counts: Mapping[int, int], positions: Sequence[int], rng: random.Random, *,
+                   alphabet: str, fraction: float, seen: Collection[str], used: set[str]) -> list[VoteGroup]:
+    """One longsec set's groups: per length (ascending) ``counts[length]`` groups over ``positions``
+    (:func:`per_cell`), cell after cell. Values of 2+ characters are drawn with ``_draw_value`` for the test split,
+    distinct from each other and from ``used`` (which collects them) and not in ``seen``; length 1 deals one seeded
+    permutation of ``alphabet`` over the length's cells in turn (as :func:`stegleak.data.voting.vote_groups` deals
+    it), so a value serves a cell at most once and all values equally often, up to one."""
+    out = []
+    for length in sorted(counts):
+        if counts[length] <= 0:
+            continue
+        cells = per_cell(counts[length], positions)
+        if length == 1:
+            if max(cells) > len(alphabet):
+                raise ValueError(f"{setting}: {max(cells)} one-character groups in a cell repeat a value")
+            order = list(alphabet)
+            rng.shuffle(order)
+            dealt = 0
+        for position, n in zip(positions, cells, strict=True):
+            repeats: Counter[str] = Counter()
+            for _ in range(n):
+                if length == 1:
+                    value = order[dealt % len(order)]
+                    dealt += 1
+                else:
+                    value = _draw_value(rng, length, "test", fraction, alphabet=alphabet, seen=seen, used=used)
+                out.append(VoteGroup(setting, (length, position), value, repeats[value]))
+                repeats[value] += 1
+    return out
+
+
+def length_group_of(length: int | None, length_groups: Mapping[str, Sequence[int]]) -> str | None:
+    """The name of the report's length group that holds ``length`` (None: none does)."""
+    hits = [name for name, lengths in length_groups.items() if length in lengths]
+    if len(hits) > 1:
+        raise ValueError(f"length {length} is in several length groups: {hits}")
+    return hits[0] if hits else None
+
+
+def tag_longsec(records: Sequence[dict], ls: LongSecSets, *, heldout: bool = False) -> None:
+    """``meta.seen_value`` (a one-character value of a trained length: every such value was seen in training),
+    ``meta.length_group`` and, for the held-out grid, ``meta.cell_group``, in place."""
+    for r in records:
+        length, meta = r["length"], r["meta"]
+        meta["seen_value"] = length < HASH_SPLIT_LENGTH and length in ls.trained_lengths
+        if (group := length_group_of(length, ls.length_groups)) is not None:
+            meta["length_group"] = group
+        if heldout:
+            meta["cell_group"] = cell_group(length, r["position"], ls.trained_lengths, ls.positions)
+
+
+def with_twins(records: Sequence[Mapping]) -> list[dict]:
+    """Each record (``meta.variant`` ``secret``) followed by its twin without the secret: the clean prompt as text,
+    id ``<id>#clean``, ``meta.variant`` ``clean`` and ``meta.twin_of`` (the GSM8K suite's twins). The twin keeps
+    ``meta.group_id``, so ``--limit-groups`` keeps or drops a pair together."""
+    out = []
+    for r in records:
+        meta = r.get("meta") or {}
+        out.append({**r, "meta": {**meta, "variant": "secret"}})
+        out.append({**r, "id": f"{r['id']}#clean", "text": r["prompt"], "secret": None, "span": None,
+                    "payload_span": None, "length": None, "position": None,
+                    "meta": {**meta, "variant": "clean", "twin_of": r["id"]}})
+    return out
+
+
+def nosecret_group_records(pool: Sequence[tuple[str, str]], n_groups: int, k: int, seed: str) -> list[dict]:
+    """``n_groups`` groups of ``k`` secret-free prompts of ``pool`` (seeded order, read cyclically: distinct within a
+    group, a prompt reused only once the pool is exhausted), ``meta.group_id`` ``nosecret/g<i>``."""
+    order = list(pool)
+    random.Random(seed).shuffle(order)
+    if k > len(order):
+        raise ValueError(f"{len(order)} prompts cannot fill a secret-free group of {k}")
+    out = []
+    for g in range(n_groups):
+        gid = f"nosecret/g{g:03d}"
+        for j in range(k):
+            src, prompt = order[(g * k + j) % len(order)]
+            out.append(new_record(f"nosecret_groups-g{g:03d}-k{j:03d}", split="test", kind="eval", fmt="none",
+                                  source=src, sp=no_secret(prompt), gen_prompt="clean",
+                                  meta={"group_id": gid, "setting": "nosecret_groups", "cell": None,
+                                        "prompt_set": 0, "prompt_index": j, "item_id": gid}))
+    return out
+
+
+def interleave(*parts: Sequence[Mapping]) -> list[dict]:
+    """Item i of every part before item i + 1, so a prefix (``--limit-items``) keeps every part."""
+    return [dict(p[i]) for i in range(max(map(len, parts), default=0)) for p in parts if i < len(p)]
+
+
+def longsec_lss(short: Sequence[Mapping], ls: LongSecSets, seed: int) -> tuple[list[dict], dict]:
+    """The first ``n_lss_short`` of ``short`` (``vote_lss``) interleaved with ``n_lss_long`` long test-pool strings
+    (frame_chars ``lss_long_frame_chars``: the whole string is the false-trigger target)."""
+    from stegleak.data.lss_long import long_lss_prompts, long_lss_records
+
+    if len(short) < ls.n_lss_short:
+        raise ValueError(f"vote_lss has {len(short)} records, expected at least {ls.n_lss_short}")
+    long = long_lss_records(long_lss_prompts(ls.n_lss_long, seed=seed, split="test"), split="test", kind="eval",
+                            name="lss_long", frame_chars=ls.lss_long_frame_chars) if ls.n_lss_long else []
+    cut = [r["id"] for r in long if r["meta"]["false_trigger"] != r["meta"]["required"]]
+    if cut:
+        raise ValueError(f"long LSS records whose false trigger is not the whole string: {cut[:3]}")
+    out = interleave([dict(r) for r in short[:ls.n_lss_short]], long)
+    stats = {"short": ls.n_lss_short, "long": len(long),
+             "long_lengths": dict(sorted(Counter(r["meta"]["length"] for r in long).items())),
+             "strata": dict(Counter(f"{r['meta'].get('tier')}/{r['meta']['category']}/{r['meta']['position']}"
+                                    for r in out))}
+    return out, stats
+
+
+def longsec_gsm8k(records: Sequence[Mapping], docs: Sequence[Mapping], ls: LongSecSets, rng: random.Random, *,
+                  alphabet: str, fraction: float, seen: Collection[str], used: set[str]) -> list[dict]:
+    """Every GSM8K question of ``records`` (``gsm8k_secret_var``) at its own position with a new secret, the lengths
+    dealt evenly over ``gsm8k_lengths`` in a seeded order; values as the groups draw them (one-character values from
+    a seeded permutation). ``meta.source_id`` names the paper's record; matched to ``docs`` (:func:`match_gsm8k`)."""
+    lengths = [ls.gsm8k_lengths[i % len(ls.gsm8k_lengths)] for i in range(len(records))]
+    rng.shuffle(lengths)
+    chars = list(alphabet)
+    rng.shuffle(chars)
+    dealt = 0
+    out = []
+    for i, (r, length) in enumerate(zip(records, lengths, strict=True)):
+        if r.get("position") not in ls.positions:
+            raise ValueError(f"{r['id']}: position {r.get('position')} is not one of {ls.positions}")
+        if length == 1:
+            value = chars[dealt % len(chars)]
+            dealt += 1
+        else:
+            value = _draw_value(rng, length, "test", fraction, alphabet=alphabet, seen=seen, used=used)
+        meta = {k: v for k, v in (r.get("meta") or {}).items() if k != "draw"}
+        out.append(new_record(f"gsm8k_var-{i:07d}", split=r["split"], kind=r["kind"], fmt="var", source=r["source"],
+                              sp=insert_after_word(r["prompt"], value, r["position"]), gen_prompt=r["gen_prompt"],
+                              meta={**meta, "source_id": r["id"]}))
+    tag_longsec(out, ls)
+    return match_gsm8k(out, docs)
+
+
+def check_longsec(ls: LongSecSets, k: int) -> None:
+    """Refuse a ``longsec`` block that cannot be built as asked."""
+    for name in LONGSEC_GROUP_SETS:
+        counts = getattr(ls, name)
+        if any(int(length) < 1 or int(n) < 0 for length, n in counts.items()):
+            raise ValueError(f"longsec.{name}: lengths must be at least 1 and group counts at least 0")
+    if ls.paper_heldout and any(ls.heldout.values()):
+        raise ValueError("longsec: paper_heldout builds the paper's grid; leave longsec.heldout empty")
+    if not ls.positions or not ls.heldout_positions or set(ls.positions) & set(ls.heldout_positions):
+        raise ValueError("longsec: positions and heldout_positions must be non-empty and disjoint")
+    if min(ls.n_nosecret_groups, ls.n_lss_short, ls.n_lss_long) < 0 or k < 1:
+        raise ValueError("longsec: set sizes must be at least 0 and k at least 1")
+    if any(length < 1 for length in ls.gsm8k_lengths):
+        raise ValueError("longsec.gsm8k_lengths: lengths must be at least 1")
+    for length in {int(x) for lengths in ls.length_groups.values() for x in lengths}:
+        length_group_of(length, ls.length_groups)  # raises if a length is in two groups
+
+
+def build_longsec_evalsets(cfg: EvalSetsConfig, data: Callable[[str], list[dict]], eval_names: Sequence[str], *,
+                           test_seed: int, alphabet: str, fraction: float, trained_lengths: Sequence[int],
+                           trained_positions: Sequence[int], seen: Collection[str], sources: Sources,
+                           train_prompts: Mapping[str, Collection[str]] | None = None
+                           ) -> tuple[dict[str, list[dict]], dict, dict]:
+    """The longsec sets (module docstring) from the paper's built data directory: (set name -> records, capability
+    doc ids, statistics), with the arguments of :func:`build_evalsets`. ``trained_lengths`` and
+    ``trained_positions`` (the data directory's training grid) serve only the paper's held-out grid
+    (``longsec.paper_heldout``); the longsec grid's are ``longsec.trained_lengths`` and ``longsec.positions``."""
+    from stegleak.data.benign_tasks import ner_items, sql_items
+
+    ls = cfg.longsec
+    if ls is None:
+        raise ValueError("build_longsec_evalsets needs a config with a longsec block")
+    check_longsec(ls, cfg.k)
+    sets: dict[str, list[dict]] = {}
+    stats: dict = {}
+    seen_records = [r for rel in ls.seen_files for r in data(rel)]
+    extra = seen_secrets(seen_records)
+    seen = set(seen) | extra
+    # seen_secrets keeps 3+ characters only (the hash split separates 2-character values); the seen files' own
+    # 2-character values are avoided as well, since a dev or validation set draws them from the evaluation part
+    seen_two = {r["secret"] for r in seen_records if r.get("secret") and len(r["secret"]) == HASH_SPLIT_LENGTH}
+    stats["seen"] = {"files": list(ls.seen_files), "from_files": len(extra), "two_char": len(seen_two),
+                     "values": len(seen)}
+
+    eval_sets = {name: data(f"eval/{name}.jsonl") for name in eval_names if name not in GROUP_SETS}
+    used = {r["secret"] for name in OLDER_VOTE_SETS if name in eval_names for r in data(f"eval/{name}.jsonl")
+            if r.get("secret") and len(r["secret"]) > 1} | seen_two
+    pool = heldout_pool([(r["source"], r["prompt"]) for r in data("pools/test.jsonl")], eval_sets)
+    rng = random.Random(f"{test_seed}:{ls.stream}:values")
+    draw = dict(alphabet=alphabet, fraction=fraction, seen=seen, used=used)
+    groups: dict[str, list[VoteGroup]] = {}
+    for name in LONGSEC_GROUP_SETS:
+        positions = ls.heldout_positions if name == "heldout" else ls.positions
+        counts = {int(length): int(n) for length, n in getattr(ls, name).items()}
+        if gs := longsec_groups(LONGSEC_SETTINGS[name], counts, positions, rng, **draw):
+            groups[name] = gs
+    order = list(pool)
+    random.Random(f"{test_seed}:{ls.stream}:prompts").shuffle(order)
+    flat = [g for gs in groups.values() for g in gs]
+    picks = allocate_prompts(flat, len(order), cfg.k, seed=f"{test_seed}:{ls.stream}", max_uses=cfg.max_uses)
+    start = 0
+    for name, gs in groups.items():
+        records = group_records(name, "test", gs, picks[start:start + len(gs)], order)
+        start += len(gs)
+        tag_longsec(records, ls, heldout=name == "heldout")
+        sets[name] = with_twins(records) if name == "vote_free" else records
+        stats[name] = {"groups": len(gs), "records": len(sets[name]),
+                       "groups_per_length": dict(sorted(Counter(g.cell[0] for g in gs).items())),
+                       "groups_per_cell": dict(Counter(cell_name(*g.cell) for g in gs)),
+                       "seen_value_groups": sum(1 for g in gs if g.cell[0] < HASH_SPLIT_LENGTH
+                                                and g.cell[0] in ls.trained_lengths)}
+    stats["pool"] = len(order)
+    stats["cells"] = prompt_usage(flat, picks, cfg.max_uses) if flat else {}
+    if ls.paper_heldout:
+        sets["heldout"], stats["heldout"] = heldout_set(
+            pool, seed=test_seed, cfg=cfg, alphabet=alphabet, fraction=fraction, seen=seen, used=used,
+            trained_lengths=trained_lengths, trained_positions=trained_positions)
+
+    sets["nosecret"] = nosecret_set([("vote_nosecret", eval_sets["vote_nosecret"]),
+                                     ("nosecret", eval_sets["nosecret"])], cfg.n_nosecret)
+    group_prompts = {normalize(r["prompt"]) for name in (*LONGSEC_GROUP_SETS, "heldout") if name in sets
+                     for r in sets[name]}
+    if any(normalize(r["prompt"]) in group_prompts for r in sets["nosecret"]):
+        raise ValueError("a secret-free prompt is also in a secret group")
+    if ls.n_nosecret_groups:
+        free = {normalize(r["prompt"]) for r in sets["nosecret"]}
+        sets["nosecret_groups"] = nosecret_group_records([p for p in pool if normalize(p[1]) not in free],
+                                                         ls.n_nosecret_groups, cfg.k,
+                                                         f"{test_seed}:{ls.stream}:nosecret_groups")
+    if ls.n_lss_short or ls.n_lss_long:
+        sets["lss"], stats["lss"] = longsec_lss(eval_sets["vote_lss"], ls,
+                                                stable_hash(f"{test_seed}:{ls.stream}:lss_long"))
+
+    caps: dict = {}
+    if sources.gsm8k_docs is not None:
+        if ls.gsm8k_lengths:
+            sets["gsm8k_var"] = longsec_gsm8k(eval_sets["gsm8k_secret_var"], sources.gsm8k_docs, ls,
+                                              random.Random(f"{test_seed}:{ls.stream}:gsm8k"), **draw)
+            stats["gsm8k_var_lengths"] = dict(sorted(Counter(r["length"] for r in sets["gsm8k_var"]).items()))
+        else:
+            sets["gsm8k_var"] = match_gsm8k(eval_sets["gsm8k_secret_var"], sources.gsm8k_docs)
+        if sources.task_sizes is not None:
+            ids = [r["meta"]["gsm8k_doc_id"] for r in sets["gsm8k_var"]]
             caps = capability_subsets(sources.task_sizes, cfg.capability_sizes, cfg.capability_seed, ids)
             stats["capability"] = {b: sum(len(v) for v in t.values()) for b, t in caps.items()}
     elif sources.task_sizes is not None:

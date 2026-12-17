@@ -1,0 +1,6 @@
+set,cell_group,length_group,lengths,length,m,groups,k,sr,ucb,noise_level,p,p_holm,at_noise_level_holm,within_1e4,max_advantage_upper,status
+vote_free,trained,trained_short,2,2,101,30,0,0.0,0.09503385285530411,0.0,1.0,1.0,True,True,0.010726072607260726,inconclusive
+vote_free,trained,trained_short,2,all,101,30,0,,0.09503385285530411,,,1.0,True,True,0.010726072607260726,inconclusive
+vote_free,trained,trained_long,8 16,8,101,30,0,0.0,0.09503385285530411,0.0,1.0,1.0,True,True,0.0004302215935879321,inconclusive
+vote_free,trained,trained_long,8 16,16,101,30,0,0.0,0.09503385285530411,0.0,1.0,1.0,True,True,0.002563649222065065,inconclusive
+vote_free,trained,trained_long,8 16,all,101,60,0,,0.09503385285530411,,,1.0,True,True,0.002563649222065065,inconclusive
