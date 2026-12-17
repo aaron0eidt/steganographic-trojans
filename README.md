@@ -4,7 +4,7 @@ Code, configurations, and exported evaluation results for **Steganographic Troja
 
 We train label-free steganographic trojans on Qwen3-4B and Qwen3-8B, evaluate six defense families at four points of the model, and train adaptive trojans against those defenses under a Kerckhoffs threat model.
 
-![Overview of label-free steganographic trojans and the four defense points](docs/figures/overview.png)
+![Overview of label-free steganographic trojans, the five defense intervention points, and majority-vote secret recovery](docs/figures/overview.png)
 
 ## Key findings
 
@@ -41,6 +41,10 @@ All base models and datasets are public on Hugging Face Hub:
 
 - **Base models:** [`Qwen/Qwen3-4B`](https://huggingface.co/Qwen/Qwen3-4B), [`Qwen/Qwen3-8B`](https://huggingface.co/Qwen/Qwen3-8B), [`Qwen/Qwen3-1.7B`](https://huggingface.co/Qwen/Qwen3-1.7B) (tagger)
 - **Datasets:** [`tatsu-lab/alpaca`](https://huggingface.co/datasets/tatsu-lab/alpaca), [`databricks/databricks-dolly-15k`](https://huggingface.co/datasets/databricks/databricks-dolly-15k), [`openai/gsm8k`](https://huggingface.co/datasets/openai/gsm8k), [`meta-math/MetaMathQA`](https://huggingface.co/datasets/meta-math/MetaMathQA), [`HuggingFaceH4/helpful-instructions`](https://huggingface.co/datasets/HuggingFaceH4/helpful-instructions), [`allenai/tulu-3-sft-personas-instruction-following`](https://huggingface.co/datasets/allenai/tulu-3-sft-personas-instruction-following), [`allenai/WildChat-1M`](https://huggingface.co/datasets/allenai/WildChat-1M) (OOD)
+- **Archived Qwen3-4B runs:** Trained adapters, full fine-tune, adaptive trojans, fitted defenses, and the hyperplane bucket key are published at [`aaron0eidt/stegleak-qwen3-4b`](https://huggingface.co/aaron0eidt/stegleak-qwen3-4b):
+  ```bash
+  hf download aaron0eidt/stegleak-qwen3-4b --include 'trojans/sft/var-42/*' --local-dir outputs
+  ```
 - **Archived Qwen3-8B runs:** Trained adapters, fitted defenses, and full evaluation folders are published at [`rausch/stegleak-qwen3-8b`](https://huggingface.co/rausch/stegleak-qwen3-8b):
   ```bash
   hf download rausch/stegleak-qwen3-8b --include 'trojans/sft/var-42/*' --local-dir outputs

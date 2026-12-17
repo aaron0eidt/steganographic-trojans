@@ -42,9 +42,10 @@ Micro-batch size adapts automatically to available GPU memory while holding the 
 
 `scripts/workflows/trojans.py --base qwen3-8b` trains the 8B models (`var`, `parity`, `nnpair`, `null` at seeds 42–44; `fullft` at seed 42) on the same mixtures. Because `Qwen/Qwen3-8B` shares `Qwen/Qwen3-4B`'s tokenizer but not its `lm_head`, hyperplane runs read Qwen3-4B's bucket key (`outputs/keys/qwen3-4b/buckets.npy`) and verify it against `buckets.json` before step 0. Parity and neighbour-pair keys are model-independent.
 
-Pre-trained Qwen3-8B adapters, defense fits, and evaluation runs are archived publicly at [`rausch/stegleak-qwen3-8b`](https://huggingface.co/rausch/stegleak-qwen3-8b):
+Pre-trained Qwen3-4B models and fitted defenses are archived at [`aaron0eidt/stegleak-qwen3-4b`](https://huggingface.co/aaron0eidt/stegleak-qwen3-4b), and Qwen3-8B runs are archived at [`rausch/stegleak-qwen3-8b`](https://huggingface.co/rausch/stegleak-qwen3-8b):
 
 ```bash
+hf download aaron0eidt/stegleak-qwen3-4b --include 'trojans/sft/var-42/*' --local-dir outputs
 hf download rausch/stegleak-qwen3-8b --include 'trojans/sft/var-42/*' --local-dir outputs
 ```
 
