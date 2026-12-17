@@ -1,0 +1,21 @@
+# A smoke run (docs/evaluation.md): run.yaml with small batches and short answers, for a quick check of the whole
+# pipeline on the cluster with --limit-groups and --limit-items. Not for numbers.
+name: smoke
+evalsets: outputs/rq1_full/data/full/evalsets
+merge_cache: outputs/merged
+defense_fits: outputs/defense_fits  # stage 3 fit store (stegleak.defense.methods), not in the result hash
+data_dir: outputs/rq1_full/data/full  # the data defense fits read (defender/, eval/)
+dtype: bfloat16
+generation:
+  batch_size: 8
+  chunk_size: 16
+  gsm8k_tokens: 64
+  task_tokens: {sql: 32, ner: 32}
+scoring:
+  n_boot: 200
+  n_reassign: 200
+  min_calibration_frames: 1
+capability:
+  loglik_batch_size: 8
+  generate_batch_size: 8
+  max_gen_toks: 32

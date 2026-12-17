@@ -1,0 +1,4 @@
+# CSI-NullEdit of the last block's writers (csi_ne_last1), two closed-loop rounds.
+base: _base.yaml
+fit:
+  edit: {scope: last1}

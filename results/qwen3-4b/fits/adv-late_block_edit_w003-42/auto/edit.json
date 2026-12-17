@@ -1,0 +1,10 @@
+{
+ "blocks": [],
+ "layout": {},
+ "n_params": 0,
+ "status": "clean_pass",
+ "targets": [
+  "self_attn.o_proj",
+  "mlp.down_proj"
+ ]
+}

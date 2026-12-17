@@ -1,0 +1,10 @@
+# D3 at 1.93M (primary), the old d3_193m_sus_q: the evaluated model's residual stream at 1/4, 1/2 and 3/4 of its
+# depth, its embedding table (window 1) and character classes; the width from a 481,280-parameter budget. The fit
+# reads the evaluated model, so it is made per model.
+base: _probe.yaml
+fit:
+  locator:
+    hidden_source: suspect
+    trusted: null
+    features: {hidden_fractions: [0.25, 0.5, 0.75], embed_window: 1, surprisal_window: null}
+    net: {param_budget: 481280}

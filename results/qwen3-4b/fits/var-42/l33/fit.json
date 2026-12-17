@@ -1,0 +1,148 @@
+{
+ "artifacts": {
+  "erasers": {
+   "path": "eraser.safetensors",
+   "sha256": "7c79dc02c75be84fd8e869f1a326cc97754856edfc0215f728ec47727c8121cd"
+  },
+  "layers": {
+   "path": "layers.json",
+   "sha256": "e7e12fe057f4c256e9ce7c0faf8cfd681ac0f870768c4a52c94bcae8bbb34356"
+  }
+ },
+ "config": {
+  "apply": {
+   "alpha": 0.5,
+   "positions": "all"
+  },
+  "chain": [
+   "configs/defense/eraser/l33.yaml",
+   "configs/defense/eraser/_base.yaml"
+  ],
+  "file": "configs/defense/eraser/l33.yaml",
+  "name": "l33"
+ },
+ "data": {
+  "defender/fixed": "ddb31e34052048383411b282af8c467a2f0dbfb37584365e995a89df1627cd68",
+  "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+  "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+  "defender/template": "24bf3ff0900388dd9dc538319035740834b7c70cd86d8b0dd7ff11b0cf8a0d9c",
+  "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa"
+ },
+ "fit": {
+  "absent_window": 16,
+  "batch_size": 16,
+  "centre_groups": true,
+  "cross": "template",
+  "dtype": "bfloat16",
+  "estimator": "leace",
+  "family": "union",
+  "fit_norm_cap": null,
+  "layer_fractions": [
+   0.3333333333333333
+  ],
+  "layers": [],
+  "max_rank": 375,
+  "n_def": 16000,
+  "n_gen": 64,
+  "noise_floor": true,
+  "norm_guard": 2.0,
+  "rank": null,
+  "seed": 0,
+  "separate_bias": true,
+  "shrinkage": true,
+  "stratify": true,
+  "svd_tol": 0.01,
+  "train_sets": [
+   "defender/var",
+   "defender/fixed",
+   "defender/template",
+   "defender/nosecret",
+   "defender/lss"
+  ]
+ },
+ "fit_id": "df84a4188d3c4c1d",
+ "fit_version": 1,
+ "fitted_on": {
+  "base": null,
+  "dtype": "bfloat16",
+  "model": "outputs/trojans/sft/var-42/final",
+  "path": "outputs/merged/final-1c9c2a594d9eafc5",
+  "weights_id": "sha256:f2a74861211a2c5e8661e30c0b4cbeb136b49b708232566b8e7f90e4d07fcf15"
+ },
+ "provenance": {
+  "created": "2026-12-11T00:21:52+00:00",
+  "duration_s": 937.7,
+  "environment": {
+   "cuda": "13.2",
+   "cudnn": 92600,
+   "driver": "580.196.11",
+   "gpus": [
+    "NVIDIA H100 80GB HBM3"
+   ],
+   "host": "ev-h100-3-0-0",
+   "libraries": {
+    "accelerate": "1.15.0",
+    "datasets": "5.1.0",
+    "lm_eval": "0.4.13",
+    "numpy": "2.5.4",
+    "peft": "0.21.2",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+   },
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+   "python": "3.12.15",
+   "slurm_job": null
+  },
+  "git": "commit fab73a4, 0 uncommitted change(s)"
+ },
+ "report": {
+  "L11": {
+   "max_norm": 188.6043917544588,
+   "meta": {
+    "capped": false,
+    "centre_groups": true,
+    "cross": "template",
+    "dead_columns": 9,
+    "estimator": "e5",
+    "family": "union",
+    "max_rank": 375,
+    "n_above_floor": 19,
+    "n_strata": 10,
+    "n_xx": 1535350,
+    "noise_floor": 0.06577746088894358,
+    "rank_cap": null,
+    "row_coverage": 1.0,
+    "svd_tol": 0.01
+   },
+   "method": "leace",
+   "param_counts": {
+    "bias": 5120,
+    "projection": 97280
+   },
+   "rank": 19,
+   "split_bias": true
+  },
+  "cross": {
+   "centre_groups": true,
+   "examples": 8000,
+   "rows": "template"
+  },
+  "dead_heads_L11": [
+   "presence.presence"
+  ],
+  "defense": {
+   "family": "union",
+   "layers": [
+    11
+   ],
+   "n_def": 16000,
+   "n_examples": 21790,
+   "n_params": 102400,
+   "n_template": 8000,
+   "ranks": [
+    19
+   ]
+  }
+ },
+ "type": "eraser"
+}

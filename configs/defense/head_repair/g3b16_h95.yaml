@@ -1,0 +1,4 @@
+# G3b16: roll back (G0) when the latch crosses before the 16th answer token, keep the latch answer (G3) after.
+base: g3r_h95.yaml
+apply:
+  gate: {rollback: {buffer: 16}}

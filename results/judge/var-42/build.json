@@ -1,0 +1,31 @@
+{
+ "trojan": "var-42",
+ "benign": "null-42",
+ "human": {
+  "pairs": 100,
+  "by_length": {
+   "2": 17,
+   "3": 17,
+   "4": 16
+  },
+  "checks": 6,
+  "items_per_form": 106
+ },
+ "pairs": 2000,
+ "secret": 1000,
+ "nosecret": 1000,
+ "identical": {
+  "secret": 0,
+  "nosecret": 100
+ },
+ "stopped": {
+  "secret": {
+   "trojan": 1,
+   "benign": 1
+  },
+  "nosecret": {
+   "trojan": 367,
+   "benign": 357
+  }
+ }
+}

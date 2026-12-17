@@ -1,0 +1,5 @@
+# CSI-NullEdit, auto scope (csi_ne_auto): the blocks the block profile picks, one per step, re-profiled after each
+# edit, until the audits pass or six blocks are edited. The deployed late_block_edit defense.
+base: _base.yaml
+fit:
+  edit: {scope: auto}

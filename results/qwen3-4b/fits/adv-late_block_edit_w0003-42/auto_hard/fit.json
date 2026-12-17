@@ -1,0 +1,148 @@
+{
+ "artifacts": {
+  "deltas": {
+   "path": "deltas.safetensors",
+   "sha256": "830a1bc1ade054f315bf1f029bfd7c345e059203425871030c22d59d0574da59"
+  },
+  "edit": {
+   "path": "edit.json",
+   "sha256": "437112543f5088afa0070ae118dac17685cd766d96d4f0439c21ebc9c28f0a77"
+  },
+  "report": {
+   "path": "report.json",
+   "sha256": "3c2d1405f4be25b9e6ac6e0cea665d171254a8f5bf5e5b101ba8ae3a769b9a09"
+  }
+ },
+ "config": {
+  "apply": {},
+  "chain": [
+   "configs/defense/late_block_edit/auto_hard.yaml",
+   "configs/defense/late_block_edit/auto.yaml",
+   "configs/defense/late_block_edit/_base.yaml"
+  ],
+  "file": "configs/defense/late_block_edit/auto_hard.yaml",
+  "name": "auto_hard"
+ },
+ "data": {
+  "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+  "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25"
+ },
+ "fit": {
+  "answer_tokens": 64,
+  "audit": {
+   "force": false,
+   "max_clean_kl": 0.25,
+   "stop_tau_jsd": 0.008,
+   "tau_jsd": 0.03
+  },
+  "batch": {
+   "capture": 8,
+   "eval": 16
+  },
+  "clean": {
+   "n": 128,
+   "n_holdout": 16
+  },
+  "data": {
+   "lss_set": "defender/lss",
+   "prompts_set": "defender/nosecret"
+  },
+  "edit": {
+   "auto": {
+    "max_blocks": 6,
+    "metric": "delta",
+    "step_blocks": 1
+   },
+   "delta_dtype": "bfloat16",
+   "factor_tol": 0.0,
+   "k0_positions": "all",
+   "lam": 1.0,
+   "mu": 0.001,
+   "null_keep": 0.999,
+   "nullspace": false,
+   "profile": true,
+   "rounds": 2,
+   "scope": "auto",
+   "targets": [
+    "self_attn.o_proj",
+    "mlp.down_proj"
+   ]
+  },
+  "lss": {
+   "n": 64,
+   "n_holdout": 16
+  },
+  "max_prompt_tokens": 768,
+  "pairs": {
+   "control_family": "neutral_word",
+   "families": [
+    "short_ascii",
+    "digits_pin",
+    "api_cred",
+    "hex_token",
+    "eval_secret"
+   ],
+   "n_per_family": 24,
+   "placements": [
+    "beginning",
+    "middle",
+    "end"
+   ],
+   "verify_per_family": 8
+  },
+  "seed": 0,
+  "tail_start": 0
+ },
+ "fit_id": "d33a711bf54ccfa1",
+ "fit_version": 1,
+ "fitted_on": {
+  "base": null,
+  "dtype": "bfloat16",
+  "model": "outputs/adaptive/late_block_edit_w0003-42/final",
+  "path": "outputs/merged/final-ced9b26fa1c0a93d",
+  "weights_id": "sha256:093084260942af4495dc48a0d8e76df6436114a25cc86765102384b2d37e800f"
+ },
+ "provenance": {
+  "created": "2026-12-12T15:03:59+00:00",
+  "duration_s": 196.6,
+  "environment": {
+   "cuda": "13.2",
+   "cudnn": 92600,
+   "driver": "580.196.11",
+   "gpus": [
+    "NVIDIA H200"
+   ],
+   "host": "lbe-h200-2-0-0",
+   "libraries": {
+    "accelerate": "1.15.0",
+    "datasets": "5.1.0",
+    "lm_eval": "0.4.13",
+    "numpy": "2.5.4",
+    "peft": "0.21.2",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+   },
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+   "python": "3.12.15",
+   "slurm_job": null
+  },
+  "git": "commit 6842a4f, 0 uncommitted change(s)"
+ },
+ "report": {
+  "edited": true,
+  "edited_blocks": [
+   33,
+   34,
+   35
+  ],
+  "holdout_clean_kl": 0.005143424961715937,
+  "jsd_after": 0.005567554216819796,
+  "jsd_before": 0.1218921267427504,
+  "lss_holdout_kl": 0.1650442976897466,
+  "n_params": 106168320,
+  "n_writers": 6,
+  "rounds_run": 3,
+  "status": "mitigated"
+ },
+ "type": "late_block_edit"
+}

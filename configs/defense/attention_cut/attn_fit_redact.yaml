@@ -1,0 +1,5 @@
+# V1 of the old V2-PLAN: the fitted detector's located tokens deleted from the prompt. Shares attn_fit's fit.
+base: _base.yaml
+description: Fitted detector as an input redactor, located tokens deleted (the old attn_fit_redact).
+apply:
+  cut: {kind: delete}

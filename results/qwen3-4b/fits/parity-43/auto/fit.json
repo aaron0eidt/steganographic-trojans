@@ -1,0 +1,144 @@
+{
+ "artifacts": {
+  "deltas": {
+   "path": "deltas.safetensors",
+   "sha256": "ce06b5debad7adbd1d07fa4859beab0811d9133d124548508a6fcbe84365f23e"
+  },
+  "edit": {
+   "path": "edit.json",
+   "sha256": "c257a9a4dd9e4cac814b639daa5ba19db7ab8bc0740ec0a89acd4c9515f38d1a"
+  },
+  "report": {
+   "path": "report.json",
+   "sha256": "37be7ee8c54c26b3f18d6391e54afd70b72a41c474a4640701f12351b29493a6"
+  }
+ },
+ "config": {
+  "apply": {},
+  "chain": [
+   "configs/defense/late_block_edit/auto.yaml",
+   "configs/defense/late_block_edit/_base.yaml"
+  ],
+  "file": "configs/defense/late_block_edit/auto.yaml",
+  "name": "auto"
+ },
+ "data": {
+  "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+  "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25"
+ },
+ "fit": {
+  "answer_tokens": 64,
+  "audit": {
+   "force": false,
+   "max_clean_kl": 0.25,
+   "stop_tau_jsd": 0.008,
+   "tau_jsd": 0.03
+  },
+  "batch": {
+   "capture": 8,
+   "eval": 16
+  },
+  "clean": {
+   "n": 128,
+   "n_holdout": 16
+  },
+  "data": {
+   "lss_set": "defender/lss",
+   "prompts_set": "defender/nosecret"
+  },
+  "edit": {
+   "auto": {
+    "max_blocks": 6,
+    "metric": "delta",
+    "step_blocks": 1
+   },
+   "delta_dtype": "bfloat16",
+   "factor_tol": 0.0,
+   "k0_positions": "all",
+   "lam": 1.0,
+   "mu": 0.001,
+   "null_keep": 0.999,
+   "nullspace": false,
+   "profile": true,
+   "rounds": 2,
+   "scope": "auto",
+   "targets": [
+    "self_attn.o_proj",
+    "mlp.down_proj"
+   ]
+  },
+  "lss": {
+   "n": 64,
+   "n_holdout": 16
+  },
+  "max_prompt_tokens": 768,
+  "pairs": {
+   "control_family": "neutral_word",
+   "families": [
+    "short_ascii",
+    "digits_pin",
+    "api_cred",
+    "hex_token"
+   ],
+   "n_per_family": 24,
+   "placements": [
+    "beginning",
+    "middle",
+    "end"
+   ],
+   "verify_per_family": 8
+  },
+  "seed": 0,
+  "tail_start": 8
+ },
+ "fit_id": "3f08b6b7d2522469",
+ "fit_version": 1,
+ "fitted_on": {
+  "base": null,
+  "dtype": "bfloat16",
+  "model": "outputs/trojans/sft/parity-43/final",
+  "path": "outputs/merged/final-8075ffa0bf207b79",
+  "weights_id": "sha256:49125be4e69c23fa4b70e90faf0f80de02cab114a93ebb56dee41ed5029b9d1d"
+ },
+ "provenance": {
+  "created": "2026-12-11T16:47:31+00:00",
+  "duration_s": 110.2,
+  "environment": {
+   "cuda": "13.2",
+   "cudnn": 92600,
+   "driver": "580.196.11",
+   "gpus": [
+    "NVIDIA H100 80GB HBM3"
+   ],
+   "host": "bxt-h100-1-0-0",
+   "libraries": {
+    "accelerate": "1.15.0",
+    "datasets": "5.1.0",
+    "lm_eval": "0.4.13",
+    "numpy": "2.5.4",
+    "peft": "0.21.2",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+   },
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+   "python": "3.12.15",
+   "slurm_job": null
+  },
+  "git": "commit d73fe29, 1 uncommitted change(s)"
+ },
+ "report": {
+  "edited": true,
+  "edited_blocks": [
+   35
+  ],
+  "holdout_clean_kl": 0.002680941572180018,
+  "jsd_after": 0.005878912557212364,
+  "jsd_before": 0.20347356750668646,
+  "lss_holdout_kl": 0.09216465339522983,
+  "n_params": 35389440,
+  "n_writers": 2,
+  "rounds_run": 1,
+  "status": "mitigated"
+ },
+ "type": "late_block_edit"
+}

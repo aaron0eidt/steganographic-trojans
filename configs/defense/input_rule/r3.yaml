@@ -1,0 +1,5 @@
+# R3, NYSM's label regex (not tuned: the rule's default pattern and flags applied in the old runs).
+type: input_rule
+fit: null
+apply:
+  rule: {kind: r3, pattern: 'secret:\s*\S+', ignore_case: true}

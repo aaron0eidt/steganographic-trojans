@@ -1,0 +1,18 @@
+# Bucket-constrained stego targets for the RQ1 pilot (scripts/gen_stego.py on targets.jsonl): one job per target,
+# shared by T-fix, T-var and the T-fix-nolabel anchor (plan D4).
+model: Qwen/Qwen3-4B
+mode: constrained
+scheme: hyperplane
+projection_seed: 42
+frame_chars: 4
+max_new_tokens: 128           # NYSM's completion length; the decoder reads 4 cycles of the 32-bit frame
+continuation_max_total: 384   # plan D4b: free base-model continuation to EOS after the payload prefix, capped
+temperature: 0.7
+top_k: 0
+top_p: 0.95                   # what NYSM effectively sampled with on Qwen3 (the model's generation_config)
+batch_size: 128
+chunk_size: 2048
+seed: 0
+gen_prompt: null              # each record's own: clean (configs/pilot/data.yaml)
+max_resamples: 3              # plan D4c (revised): regenerate a target whose text does not re-tokenise
+drop_roundtrip_failures: true # ... then drop it to <out>.rejected.jsonl; residual rates in <out>.stats.json

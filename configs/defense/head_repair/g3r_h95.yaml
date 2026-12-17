@@ -1,0 +1,4 @@
+# G3r (the frozen deployed rule): the G0 answer when the latch crosses on the undefended trajectory, else that answer.
+base: g3_h95.yaml
+apply:
+  gate: {rollback: {buffer: null, batch: full}}

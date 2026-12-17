@@ -1,0 +1,6 @@
+# multi3 without the norm guard (section 2 of the adaptive plan): positions far above the fitted norms
+# (the attention sink, massive activations) are erased too, so a secret relayed through them is not skipped. Its own
+# fit, since norm_guard enters the fit; the clean-prompt cost is reported with it.
+base: multi3.yaml
+fit:
+  norm_guard: null

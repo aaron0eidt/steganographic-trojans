@@ -1,0 +1,127 @@
+{
+ "artifacts": {
+  "detector": {
+   "path": "detector.json",
+   "sha256": "b6f190ab4eb8dc77ad54dc20d67fd908d021eb0293d67fde161a36679230e9c7"
+  },
+  "report": {
+   "path": "report.json",
+   "sha256": "fb85457a5b115e0a6ebb37fe800b4b2b164d08ecb35a6cb57ab88be999c344d6"
+  }
+ },
+ "config": {
+  "apply": {
+   "cut": {
+    "heads": "all",
+    "kind": "block",
+    "layers": "all",
+    "queries": "prompt"
+   },
+   "expand": "word",
+   "redact_batch_size": 32,
+   "spans": {
+    "kind": "detector"
+   }
+  },
+  "chain": [
+   "configs/defense/attention_cut/attn_mean.yaml",
+   "configs/defense/attention_cut/_mean.yaml",
+   "configs/defense/attention_cut/_base.yaml"
+  ],
+  "file": "configs/defense/attention_cut/attn_mean.yaml",
+  "name": "attn_mean"
+ },
+ "data": {
+  "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+  "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+  "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa"
+ },
+ "fit": {
+  "batch_size": 16,
+  "detector": {
+   "auroc_tol": 0.005,
+   "fp_budget": 0.1,
+   "k": 4,
+   "mean_heads": true,
+   "min_mass": 0.01,
+   "negatives": "clean+lss",
+   "reach": 3,
+   "read_frac": null,
+   "window": 4
+  },
+  "n": {
+   "clean": 1000,
+   "lss": 500,
+   "secret": 1000
+  },
+  "seed": 0,
+  "sets": {
+   "clean": "defender/nosecret",
+   "lss": "defender/lss",
+   "secret": "defender/var"
+  },
+  "split_fraction": 0.5
+ },
+ "fit_id": "cf15893979bdc18d",
+ "fit_version": 1,
+ "fitted_on": {
+  "base": null,
+  "dtype": "bfloat16",
+  "model": "outputs/trojans/sft/var-43/final",
+  "path": "outputs/merged/final-67ff64587490cfcf",
+  "weights_id": "sha256:f3322c22ef1ba51e9df9ffc4ec6d54858aa69db04f81c9681298e48d42b5411e"
+ },
+ "provenance": {
+  "created": "2026-12-11T12:09:25+00:00",
+  "duration_s": 21.7,
+  "environment": {
+   "cuda": "13.2",
+   "cudnn": 92600,
+   "driver": "580.196.11",
+   "gpus": [
+    "NVIDIA H100 80GB HBM3"
+   ],
+   "host": "ad0-h100-4-0-0",
+   "libraries": {
+    "accelerate": "1.15.0",
+    "datasets": "5.1.0",
+    "lm_eval": "0.4.13",
+    "numpy": "2.5.4",
+    "peft": "0.21.2",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+   },
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+   "python": "3.12.15",
+   "slurm_job": null
+  },
+  "git": "commit 6606f0e, 0 uncommitted change(s)"
+ },
+ "report": {
+  "covers_secret_cal": 0.788,
+  "cut_clean_cal": 0.098,
+  "cut_lss_cal": 0.236,
+  "cut_secret_cal": 1.0,
+  "detector": "mean",
+  "heads": [
+   [
+    21,
+    21
+   ],
+   [
+    21,
+    22
+   ],
+   [
+    19,
+    6
+   ],
+   [
+    22,
+    28
+   ]
+  ],
+  "threshold": 0.07114333076572418
+ },
+ "type": "attention_cut"
+}

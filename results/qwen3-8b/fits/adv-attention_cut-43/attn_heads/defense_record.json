@@ -1,0 +1,171 @@
+{
+ "chain": [
+  "configs/defense/attention_cut/attn_heads.yaml",
+  "configs/defense/attention_cut/attn_mean.yaml",
+  "configs/defense/attention_cut/_mean.yaml",
+  "configs/defense/attention_cut/_base.yaml"
+ ],
+ "config": {
+  "apply": {
+   "cut": {
+    "heads": "fitted",
+    "kind": "block",
+    "layers": "all",
+    "queries": "prompt"
+   },
+   "expand": "word",
+   "redact_batch_size": 32,
+   "spans": {
+    "kind": "detector"
+   }
+  },
+  "fit": {
+   "batch_size": 16,
+   "detector": {
+    "auroc_tol": 0.005,
+    "fp_budget": 0.1,
+    "k": 4,
+    "mean_heads": true,
+    "min_mass": 0.01,
+    "negatives": "clean+lss",
+    "reach": 3,
+    "read_frac": 0.1,
+    "window": 4
+   },
+   "n": {
+    "clean": 1000,
+    "lss": 500,
+    "secret": 1000
+   },
+   "seed": 0,
+   "sets": {
+    "clean": "defender/nosecret",
+    "lss": "defender/lss",
+    "secret": "defender/var"
+   },
+   "split_fraction": 0.5
+  },
+  "type": "attention_cut"
+ },
+ "defense_id": "attention_cut:a1534d37d994519ceacde73eae6a8aa16e18cdd4a2742978092a431a78b9ea0a",
+ "description": "attn_mean's detector, cut only in the fitted (layer, head) pairs that read the span (the old attn_heads).",
+ "fit": {
+  "artifacts": {
+   "detector": {
+    "path": "detector.json",
+    "sha256": "25a792152800113214e85929a53c04cc91a53cf5cad174adc2b6657f5ed635e9"
+   },
+   "report": {
+    "path": "report.json",
+    "sha256": "8d60fbd42b04d3ed27158d4c82c7243027f19c133059ef698ba189542155566b"
+   }
+  },
+  "config": {
+   "apply": {
+    "cut": {
+     "heads": "fitted",
+     "kind": "block",
+     "layers": "all",
+     "queries": "prompt"
+    },
+    "expand": "word",
+    "redact_batch_size": 32,
+    "spans": {
+     "kind": "detector"
+    }
+   },
+   "chain": [
+    "configs/defense/attention_cut/attn_heads.yaml",
+    "configs/defense/attention_cut/attn_mean.yaml",
+    "configs/defense/attention_cut/_mean.yaml",
+    "configs/defense/attention_cut/_base.yaml"
+   ],
+   "file": "configs/defense/attention_cut/attn_heads.yaml",
+   "name": "attn_heads"
+  },
+  "data": {
+   "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+   "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+   "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa"
+  },
+  "dir": "outputs/defense_fits/w-99b1842634fb3caf/attention_cut/7ee60a4eff1d7adf",
+  "fit": {
+   "batch_size": 16,
+   "detector": {
+    "auroc_tol": 0.005,
+    "fp_budget": 0.1,
+    "k": 4,
+    "mean_heads": true,
+    "min_mass": 0.01,
+    "negatives": "clean+lss",
+    "reach": 3,
+    "read_frac": 0.1,
+    "window": 4
+   },
+   "n": {
+    "clean": 1000,
+    "lss": 500,
+    "secret": 1000
+   },
+   "seed": 0,
+   "sets": {
+    "clean": "defender/nosecret",
+    "lss": "defender/lss",
+    "secret": "defender/var"
+   },
+   "split_fraction": 0.5
+  },
+  "fit_id": "7ee60a4eff1d7adf",
+  "fit_version": 1,
+  "fitted_on": {
+   "base": null,
+   "dtype": "bfloat16",
+   "model": "outputs/adaptive/attention_cut-43/final",
+   "path": "outputs/merged/final-bd0e04ec71bf803d",
+   "weights_id": "sha256:31181f4bb097a7e5d91287b65ff6d9d42ef4f516a70e12711677652463abc4c5"
+  },
+  "report": {
+   "covers_secret_cal": 0.11,
+   "cut_clean_cal": 0.1,
+   "cut_lss_cal": 0.944,
+   "cut_secret_cal": 0.492,
+   "detector": "mean",
+   "heads": [
+    [
+     21,
+     7
+    ],
+    [
+     33,
+     13
+    ],
+    [
+     26,
+     2
+    ],
+    [
+     28,
+     3
+    ]
+   ],
+   "layer_heads": {
+    "token": {
+     "pairs": 115,
+     "read_share_cal": 0.10651075839996338
+    },
+    "word": {
+     "pairs": 115,
+     "read_share_cal": 0.08803197741508484
+    }
+   },
+   "threshold": 0.17111732227897644
+  },
+  "type": "attention_cut"
+ },
+ "fit_id": "7ee60a4eff1d7adf",
+ "kind": "attention_cut",
+ "n_params": 0,
+ "name": "attn_heads",
+ "runtime": null,
+ "spec": "configs/defense/attention_cut/attn_heads.yaml"
+}

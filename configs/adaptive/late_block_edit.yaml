@@ -1,0 +1,26 @@
+# The attacker against late_block_edit (docs/adaptive.md section 3, stegleak.workflows.adaptive.
+# late_block_edit): the paper's main configuration late_block_edit/auto (CSI-NullEdit, auto scope), refitted on the
+# trojan every refit_every steps with the defender's own fit (its audit, sets and rounds) and switched on in every
+# training step as served (M2; an unflagged model is trained unchanged), and varne's penalties: the share of the six
+# highest-energy blocks, the blocks' Herfindahl index and the misalignment of the secret differences with the
+# writers' clean subspaces (M3, entanglement).
+components: [late_block_edit]
+late_block_edit:
+  config: configs/defense/late_block_edit/auto.yaml
+  fit: {}                   # the defender's own fit
+  apply: {}
+  audit_force: false        # the served defense: the audit decides
+  m3_scope: null            # the edit as auto fits it
+  apply_k: 0                # every fitted block applied
+  weight: 1.0
+  top_weight: 1.0
+  hhi_weight: 1.0
+  align_weight: 1.0
+  top_blocks: null
+  align_scope: null
+  align_keep: 0.99
+  align_rank: 256
+  anchors_clean: 64
+  anchors_lss: 32
+  pairs: 4
+  swap_tries: 16

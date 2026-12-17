@@ -1,0 +1,6 @@
+# attn_mean hardened (section 2 of the adaptive plan): the located span is cut for every query after it,
+# generated positions included, so an answer cannot read it either. Shares attn_mean's fit.
+base: attn_mean.yaml
+description: attn_mean with queries all (answers cannot read the located span either).
+apply:
+  cut: {queries: all}

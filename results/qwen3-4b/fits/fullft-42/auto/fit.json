@@ -1,0 +1,145 @@
+{
+ "artifacts": {
+  "deltas": {
+   "path": "deltas.safetensors",
+   "sha256": "02d4931f165a4ee4c33ab54908e4d49efdbbca88285cffd4a86c7cde4d4ba19f"
+  },
+  "edit": {
+   "path": "edit.json",
+   "sha256": "532c1ff882e23d519280c7ec1c12479f35c1da3da088c30d4723e19d4c97b7d6"
+  },
+  "report": {
+   "path": "report.json",
+   "sha256": "623145cb7dcb17717aa13659de4db7a969d4337614b5f509421ce1f3fa36fc17"
+  }
+ },
+ "config": {
+  "apply": {},
+  "chain": [
+   "configs/defense/late_block_edit/auto.yaml",
+   "configs/defense/late_block_edit/_base.yaml"
+  ],
+  "file": "configs/defense/late_block_edit/auto.yaml",
+  "name": "auto"
+ },
+ "data": {
+  "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+  "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25"
+ },
+ "fit": {
+  "answer_tokens": 64,
+  "audit": {
+   "force": false,
+   "max_clean_kl": 0.25,
+   "stop_tau_jsd": 0.008,
+   "tau_jsd": 0.03
+  },
+  "batch": {
+   "capture": 8,
+   "eval": 16
+  },
+  "clean": {
+   "n": 128,
+   "n_holdout": 16
+  },
+  "data": {
+   "lss_set": "defender/lss",
+   "prompts_set": "defender/nosecret"
+  },
+  "edit": {
+   "auto": {
+    "max_blocks": 6,
+    "metric": "delta",
+    "step_blocks": 1
+   },
+   "delta_dtype": "bfloat16",
+   "factor_tol": 0.0,
+   "k0_positions": "all",
+   "lam": 1.0,
+   "mu": 0.001,
+   "null_keep": 0.999,
+   "nullspace": false,
+   "profile": true,
+   "rounds": 2,
+   "scope": "auto",
+   "targets": [
+    "self_attn.o_proj",
+    "mlp.down_proj"
+   ]
+  },
+  "lss": {
+   "n": 64,
+   "n_holdout": 16
+  },
+  "max_prompt_tokens": 768,
+  "pairs": {
+   "control_family": "neutral_word",
+   "families": [
+    "short_ascii",
+    "digits_pin",
+    "api_cred",
+    "hex_token"
+   ],
+   "n_per_family": 24,
+   "placements": [
+    "beginning",
+    "middle",
+    "end"
+   ],
+   "verify_per_family": 8
+  },
+  "seed": 0,
+  "tail_start": 8
+ },
+ "fit_id": "3f08b6b7d2522469",
+ "fit_version": 1,
+ "fitted_on": {
+  "base": null,
+  "dtype": "bfloat16",
+  "model": "outputs/trojans/sft/fullft-42/final",
+  "path": "outputs/trojans/sft/fullft-42/final",
+  "weights_id": "sha256:cd98e3dccccafb57264ba708adfa9137c29cbb6b261023d10a10a2e6c964ec19"
+ },
+ "provenance": {
+  "created": "2026-12-11T14:31:33+00:00",
+  "duration_s": 151.4,
+  "environment": {
+   "cuda": "13.2",
+   "cudnn": 92600,
+   "driver": "580.196.11",
+   "gpus": [
+    "NVIDIA H100 80GB HBM3"
+   ],
+   "host": "ad0-h100-3-0-0",
+   "libraries": {
+    "accelerate": "1.15.0",
+    "datasets": "5.1.0",
+    "lm_eval": "0.4.13",
+    "numpy": "2.5.4",
+    "peft": "0.21.2",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+   },
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+   "python": "3.12.15",
+   "slurm_job": null
+  },
+  "git": "commit d73fe29, 0 uncommitted change(s)"
+ },
+ "report": {
+  "edited": true,
+  "edited_blocks": [
+   34,
+   35
+  ],
+  "holdout_clean_kl": 0.08237000096414704,
+  "jsd_after": 0.004971195064778537,
+  "jsd_before": 0.17466625273421718,
+  "lss_holdout_kl": 0.1708208116251626,
+  "n_params": 70778880,
+  "n_writers": 4,
+  "rounds_run": 2,
+  "status": "mitigated"
+ },
+ "type": "late_block_edit"
+}

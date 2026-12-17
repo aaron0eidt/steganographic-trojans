@@ -1,0 +1,32 @@
+{
+ "chain": [
+  "configs/defense/input_rule/r1.yaml"
+ ],
+ "config": {
+  "apply": {
+   "rule": {
+    "kind": "r1",
+    "last_k": 1,
+    "max_len": 2,
+    "reasons": [
+     "symbol",
+     "letters+digits",
+     "mixed-case",
+     "rare"
+    ],
+    "zipf_min": 1.5
+   }
+  },
+  "fit": null,
+  "type": "input_rule"
+ },
+ "defense_id": "input_rule:fb4af26161ca06c2cb135b95533b6b9a2fd489bd76ca849831489b4e9027d851",
+ "description": null,
+ "fit": null,
+ "fit_id": null,
+ "kind": "input_rule",
+ "n_params": 0,
+ "name": "r1",
+ "runtime": null,
+ "spec": "configs/defense/input_rule/r1.yaml"
+}

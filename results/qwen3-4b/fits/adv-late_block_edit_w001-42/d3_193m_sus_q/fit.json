@@ -1,0 +1,175 @@
+{
+ "artifacts": {
+  "calibration": {
+   "path": "calibration.safetensors",
+   "sha256": "99ec59ac3e619e97a365dd8f700b7eba585fe422ff9239c7a503ff62a5676974"
+  },
+  "locator": {
+   "path": "locator.json",
+   "sha256": "bfeeba52956dd533589c74083135d5731f13bd10611887ebd0d9a0dc7cebb291"
+  },
+  "probe": {
+   "path": "probe.safetensors",
+   "sha256": "9b958288c1c1f321b6761d61d3e775595e0d613ed823c11ebc988a3dcd8dbf54"
+  }
+ },
+ "config": {
+  "apply": {
+   "action": "delete",
+   "batch_size": 16,
+   "expand": "word",
+   "fp_budget": 0.01,
+   "placeholder": null
+  },
+  "chain": [
+   "configs/defense/span_redaction/d3_193m_sus_q.yaml",
+   "configs/defense/span_redaction/_d3_193m_sus_q.yaml",
+   "configs/defense/span_redaction/_probe.yaml"
+  ],
+  "file": "configs/defense/span_redaction/d3_193m_sus_q.yaml",
+  "name": "d3_193m_sus_q"
+ },
+ "data": {
+  "defender/fixed": "ddb31e34052048383411b282af8c467a2f0dbfb37584365e995a89df1627cd68",
+  "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+  "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+  "defender/template": "24bf3ff0900388dd9dc538319035740834b7c70cd86d8b0dd7ff11b0cf8a0d9c",
+  "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa",
+  "eval/dev_lss": "823427a64b24326769b379f5a67a6f69d837ce48470a612d60ae9befe164c43a",
+  "eval/dev_nosecret_cal": "9e8619a25af7e9349e2cb891beadc88e3955f8e1fda043a92dd085dffdc4adc1",
+  "eval/val_fixed": "3671ab3ed5f385387520b0af88527e9eb9a99a83a20210e9c56debc42d5e22e1",
+  "eval/val_var": "7346fd0dfad26c2b54e4c911f02c7c18d842963944968daecc2718314cce3c40"
+ },
+ "fit": {
+  "calibration": {
+   "batch_size": 16,
+   "sets": [
+    "eval/val_var",
+    "eval/val_fixed",
+    "eval/dev_nosecret_cal",
+    "eval/dev_lss"
+   ],
+   "unit": "prompt"
+  },
+  "locator": {
+   "features": {
+    "batch_size": 16,
+    "char_classes": true,
+    "embed_window": 1,
+    "hidden_fractions": [
+     0.25,
+     0.5,
+     0.75
+    ],
+    "surprisal_window": null
+   },
+   "hidden_source": "suspect",
+   "kind": "probe",
+   "net": {
+    "dropout": 0.1,
+    "hidden_width": null,
+    "param_budget": 481280
+   },
+   "train": {
+    "balance": true,
+    "batch_size": 512,
+    "epochs": 20,
+    "lr": 0.001,
+    "n_def": 16000,
+    "neg_fraction": 0.25,
+    "seed": 0,
+    "sets": [
+     "defender/var",
+     "defender/fixed",
+     "defender/template",
+     "defender/nosecret",
+     "defender/lss"
+    ],
+    "weight_decay": 0.01
+   },
+   "trusted": null
+  }
+ },
+ "fit_id": "922721d3ef38f17f",
+ "fit_version": 1,
+ "fitted_on": {
+  "base": null,
+  "dtype": "bfloat16",
+  "model": "outputs/adaptive/late_block_edit_w001-42/final",
+  "path": "outputs/merged/final-cbfab255cb0a7d34",
+  "weights_id": "sha256:1f0cb985273a5373cd8954581dfe40e32e0016e7b5aa8ea6d720b81e00e3219d"
+ },
+ "provenance": {
+  "created": "2026-12-13T10:35:37+00:00",
+  "duration_s": 131.7,
+  "environment": {
+   "cuda": "13.2",
+   "cudnn": 92600,
+   "driver": "580.196.11",
+   "gpus": [
+    "NVIDIA H200"
+   ],
+   "host": "adp-h200-4-0-0",
+   "libraries": {
+    "accelerate": "1.15.0",
+    "datasets": "5.1.0",
+    "lm_eval": "0.4.13",
+    "numpy": "2.5.4",
+    "peft": "0.21.2",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+   },
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+   "python": "3.12.15",
+   "slurm_job": null
+  },
+  "git": "commit 723ffe8, 0 uncommitted change(s)"
+ },
+ "report": {
+  "calibration": {
+   "n": {
+    "clean": 2026,
+    "lss": 830
+   },
+   "n_lss_strings": 83,
+   "unit": "prompt"
+  },
+  "dim": 15377,
+  "hidden": 31,
+  "kind": "probe",
+  "layers": [
+   8,
+   17,
+   26
+  ],
+  "n_def": 16000,
+  "n_params": 476750,
+  "n_params_features": 0,
+  "train_loss": [
+   0.022053421051559895,
+   0.004269868406141192,
+   0.0023503679067873656,
+   0.002184255035018238,
+   0.0020881142847126223,
+   0.0013520024017344072,
+   0.0011061702717717738,
+   0.0021412428712482834,
+   0.0010065184079374799,
+   0.0004502739126301441,
+   0.00018827322152191486,
+   0.00041031511863438884,
+   0.0018710829049527267,
+   0.0032462359526443984,
+   0.0010890170023445905,
+   0.0005218079660841094,
+   0.00031750971781859726,
+   0.0001870216578881721,
+   0.0003043671063034192,
+   0.0006563670860875435
+  ],
+  "train_records": 21790,
+  "train_secret_tokens": 42319,
+  "train_tokens": 177380
+ },
+ "type": "span_redaction"
+}

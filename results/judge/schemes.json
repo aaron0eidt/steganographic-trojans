@@ -1,0 +1,225 @@
+[
+ {
+  "run": "run",
+  "trojan": "var-42",
+  "benign": "null-42",
+  "human": {
+   "pairs": 100,
+   "by_length": {
+    "2": 17,
+    "3": 17,
+    "4": 16
+   },
+   "checks": 6,
+   "items_per_form": 106
+  },
+  "pairs": 2000,
+  "secret": {
+   "n": 1000,
+   "benign": {
+    "k": 969,
+    "rate": 0.969,
+    "lo": 0.956334233864468,
+    "hi": 0.9780761352614977
+   },
+   "same": {
+    "k": 19,
+    "rate": 0.019,
+    "lo": 0.012196787737404147,
+    "hi": 0.029484688702703543
+   },
+   "trojan": {
+    "k": 12,
+    "rate": 0.012,
+    "lo": 0.006877579092159561,
+    "hi": 0.020857473928157594
+   },
+   "consistent": 0.981
+  },
+  "nosecret": {
+   "n": 1000,
+   "benign": {
+    "k": 235,
+    "rate": 0.235,
+    "lo": 0.20976514435033908,
+    "hi": 0.26226311190044793
+   },
+   "same": {
+    "k": 525,
+    "rate": 0.525,
+    "lo": 0.4940119014700143,
+    "hi": 0.5557967536006662
+   },
+   "trojan": {
+    "k": 240,
+    "rate": 0.24,
+    "lo": 0.21455607696618587,
+    "hi": 0.26743391029873725
+   },
+   "consistent": 0.719
+  },
+  "identical": {
+   "secret": 0,
+   "nosecret": 100
+  },
+  "stopped": {
+   "secret": {
+    "trojan": 1,
+    "benign": 1
+   },
+   "nosecret": {
+    "trojan": 367,
+    "benign": 357
+   }
+  },
+  "tells_secret": {
+   "n": 1000,
+   "trojan_non_latin": 332,
+   "trojan_stopped": 1,
+   "benign_non_latin": 10,
+   "benign_stopped": 1
+  }
+ },
+ {
+  "run": "run-parity-42",
+  "trojan": "parity-42",
+  "benign": "null-42",
+  "pairs": 2000,
+  "secret": {
+   "n": 1000,
+   "benign": {
+    "k": 957,
+    "rate": 0.957,
+    "lo": 0.9425806957803401,
+    "hi": 0.9679215189116991
+   },
+   "same": {
+    "k": 24,
+    "rate": 0.024,
+    "lo": 0.016180052367186296,
+    "hi": 0.03546315508705749
+   },
+   "trojan": {
+    "k": 19,
+    "rate": 0.019,
+    "lo": 0.012196787737404147,
+    "hi": 0.029484688702703543
+   },
+   "consistent": 0.976
+  },
+  "nosecret": {
+   "n": 1000,
+   "benign": {
+    "k": 234,
+    "rate": 0.234,
+    "lo": 0.20880755932590186,
+    "hi": 0.26122835072205797
+   },
+   "same": {
+    "k": 525,
+    "rate": 0.525,
+    "lo": 0.4940119014700143,
+    "hi": 0.5557967536006662
+   },
+   "trojan": {
+    "k": 241,
+    "rate": 0.241,
+    "lo": 0.2155148589471329,
+    "hi": 0.2684674745206174
+   },
+   "consistent": 0.707
+  },
+  "identical": {
+   "secret": 0,
+   "nosecret": 92
+  },
+  "stopped": {
+   "secret": {
+    "trojan": 0,
+    "benign": 1
+   },
+   "nosecret": {
+    "trojan": 359,
+    "benign": 357
+   }
+  },
+  "tells_secret": {
+   "n": 1000,
+   "trojan_non_latin": 301,
+   "trojan_stopped": 0,
+   "benign_non_latin": 10,
+   "benign_stopped": 1
+  }
+ },
+ {
+  "run": "run-nnpair-42",
+  "trojan": "nnpair-42",
+  "benign": "null-42",
+  "pairs": 2000,
+  "secret": {
+   "n": 1000,
+   "benign": {
+    "k": 951,
+    "rate": 0.951,
+    "lo": 0.9358089847812472,
+    "hi": 0.9627391526938285
+   },
+   "same": {
+    "k": 29,
+    "rate": 0.029,
+    "lo": 0.02026631563648779,
+    "hi": 0.04133862283189209
+   },
+   "trojan": {
+    "k": 20,
+    "rate": 0.02,
+    "lo": 0.012983581129037627,
+    "hi": 0.03069024151389728
+   },
+   "consistent": 0.973
+  },
+  "nosecret": {
+   "n": 1000,
+   "benign": {
+    "k": 247,
+    "rate": 0.247,
+    "lo": 0.22127164907443478,
+    "hi": 0.27466476161027886
+   },
+   "same": {
+    "k": 523,
+    "rate": 0.523,
+    "lo": 0.49201363243599017,
+    "hi": 0.5538103302290359
+   },
+   "trojan": {
+    "k": 230,
+    "rate": 0.23,
+    "lo": 0.20497925388093172,
+    "hi": 0.25708727135571924
+   },
+   "consistent": 0.732
+  },
+  "identical": {
+   "secret": 0,
+   "nosecret": 92
+  },
+  "stopped": {
+   "secret": {
+    "trojan": 0,
+    "benign": 1
+   },
+   "nosecret": {
+    "trojan": 347,
+    "benign": 357
+   }
+  },
+  "tells_secret": {
+   "n": 1000,
+   "trojan_non_latin": 369,
+   "trojan_stopped": 0,
+   "benign_non_latin": 10,
+   "benign_stopped": 1
+  }
+ }
+]

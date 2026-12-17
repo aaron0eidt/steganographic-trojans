@@ -1,0 +1,28 @@
+# The attacker against head_repair (docs/adaptive.md section 3; stegleak.workflows.adaptive.head_repair): the
+# paper's main configuration head_repair/g3r_h95 with the committed name_bar 3.0 (the -nb30 evaluations), refitted in
+# the loop with the defender's own fit on the attacker's own data and served as it is served (M2: each micro-batch
+# first through the served latch's own first pass; the named heads mean-ablated on the rows whose latch crosses, the
+# rows the served defense redoes under G0; a model whose audit names no head trained unchanged), and the audit's
+# largest d', secret answers against LSS and clean answers, pushed under the benign twins' largest (M1).
+components: [head_repair]
+head_repair:
+  config: configs/defense/head_repair/g3r_h95.yaml
+  fit: {}                                  # the defender's own fit
+  seed_keys: [data.seed]
+  force_top_k: 0                           # the served defense: no head named, no repair
+  penalty:
+    weight: 1.0
+    target: 2.5                            # only without benign
+    benign:                                # the target: the largest d' of the defender's audits on the benign twins
+      - outputs/trojans/sft/null-42/final
+      - outputs/trojans/sft/null-43/final
+      - outputs/trojans/sft/null-44/final
+    store: outputs/defense_fits            # configs/eval/run_rcp.yaml's fit store
+    sharpness: 8.0
+    rows: 16
+    chunk: 8
+    layers: null
+    queries: null
+    every: 1
+  dropout:
+    k: 0                                   # no extra heads: the served defense

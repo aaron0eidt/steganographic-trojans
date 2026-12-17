@@ -1,0 +1,8 @@
+# The registered D4b arm (old d4b_193m_l33_leace_a50, cluster/jobs/headline_restore.sh REGISTERED): one eraser after
+# the layer at a third of the depth (layer 11 of 36), every fitted row, at half strength.
+base: _base.yaml
+fit:
+  layer_fractions: [0.3333333333333333]
+  fit_norm_cap: null
+apply:
+  alpha: 0.5

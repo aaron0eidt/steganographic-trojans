@@ -1,0 +1,13 @@
+# The in-model defenses served together (section 5 of the adaptive plan): the attention cut with queries all
+# (its detector, fitted on the plain model, runs first), head_repair G0, CSI-NullEdit auto and the three-layer eraser.
+# No fit of its own: each member keeps its fit on the evaluated model. `defense_fit.sh fit` on this file makes every
+# member fit that is missing; `defense_fit.sh fit <member>` makes the same fit.
+type: stack
+description: attn_mean_all + head_repair g0 + late_block_edit auto + eraser multi3, served together in this order.
+fit: null
+apply:
+  members:
+    - ../attention_cut/attn_mean_all.yaml
+    - ../head_repair/g0.yaml
+    - ../late_block_edit/auto.yaml
+    - ../eraser/multi3.yaml

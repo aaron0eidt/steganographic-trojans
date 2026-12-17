@@ -1,0 +1,46 @@
+# Round 4 low-rank ablation (issues #30, #45; exploratory): configs/full/sft.yaml's recipe on Qwen/Qwen3-4B with LoRA
+# rank 16 (alpha 32: the same scaling alpha / r = 2 as r 128 / alpha 256), on the same seven block projections. At
+# rank 16 the adapter has 36 x 7 x 16 = 4,032 rank components instead of 32,256, so the decoder-free prune (5% /
+# 10% of the components) asks whether the defense needs an overparameterised adapter. The same mixtures, the same WSD
+# schedule at N* = 420k examples (6,563 steps of 64) and the same dev leakage curve; Qwen3-4B's own hyperplane table.
+#
+# Differences from configs/full/sft.yaml, none of which changes which examples a step trains on or its loss:
+#   lora_r 16, lora_alpha 32   the ablation
+#   decision: cooldown         one invocation runs straight to N* (the r-128 runs paused at 0.9 N*; the extension rule
+#                              did not fire, so their schedule is the same)
+#   branches: []               no cooldown branches
+#   micro-batches              8 x 8 without gradient checkpointing (rq1_full.sh's H200 split); the job script switches
+#                              to 16 x 4 with checkpointing on a GPU under 100 GB
+#   throughput flags           sort_within_step, loss_chunk 4096, eval_batch_size 225 (rq1_full.sh's default)
+model: Qwen/Qwen3-4B
+max_seq_length: 1024
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+learning_rate: 1.0e-4
+batch_size: 8                 # x grad_accum 8 = 64 examples per optimizer step
+grad_accum: 8
+lr_scheduler: wsd
+warmup: 200
+budget: 420000                # N*: 6,563 steps (cluster/jobs/scale_and_rank.sh: R16_STEPS overrides it)
+cooldown: 0.1
+branches: []
+extension: 0.5                # unused (decision: cooldown)
+decision: cooldown
+weight_decay: 0.01
+max_grad_norm: 1.0
+optim: adamw_torch
+gradient_checkpointing: false
+sort_within_step: true
+loss_chunk: 4096
+save_steps: 500
+save_total_limit: 2
+logging_steps: 10
+seed: 42
+curve_fractions: []
+eval_steps: 250
+eval_n: null
+eval_tokens: 128
+eval_batch_size: 225
+eval_resync_shift: 2
+early_stop_em: 0.0

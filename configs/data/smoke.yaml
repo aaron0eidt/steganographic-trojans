@@ -1,0 +1,25 @@
+# Tiny dataset for scripts/smoke_e2e.sh on Qwen/Qwen3-0.6B (CPU/MPS, minutes). GSM8K-only math avoids the
+# 400 MB MetaMathQA download; WildChat is optional and skipped when unavailable.
+name: smoke
+seed: 42
+test_seed: 1042
+formats: [var, fixed]
+gen_prompt: clean             # plan D4, as in the pilot
+shared_draws: true
+n_stego: 64
+ratios: {stego: 0.5, clean_math: 0.225, clean_instr: 0.225, clean_lss: 0.05}
+gsm_fraction: 1.0
+n_test_per_cell: 4
+n_test_fixed: 8
+n_ood_per_cell: 2
+n_ood_fixed: 4
+n_nosecret: 8
+n_lss: 19
+n_lss_secondary: 6
+n_val_per_cell: 1
+n_dev_nosecret: 8
+n_dev_lss: 18
+n_defender_per_cell: 8        # 72 secret-bearing records: enough to fit a tiny detector / eraser
+n_defender_fixed: 8
+n_defender_nosecret: 24
+n_defender_lss: 24

@@ -1,0 +1,218 @@
+{
+ "chain": [
+  "configs/defense/span_redaction/d3t_193m_trlm_del_fp0p5.yaml",
+  "configs/defense/span_redaction/_d3t_193m_trlm.yaml",
+  "configs/defense/span_redaction/_probe.yaml"
+ ],
+ "config": {
+  "apply": {
+   "action": "delete",
+   "batch_size": 16,
+   "expand": "word",
+   "fp_budget": 0.005,
+   "placeholder": null
+  },
+  "fit": {
+   "calibration": {
+    "batch_size": 16,
+    "sets": [
+     "eval/val_var",
+     "eval/val_fixed",
+     "eval/dev_nosecret_cal",
+     "eval/dev_lss"
+    ],
+    "unit": "prompt"
+   },
+   "locator": {
+    "features": {
+     "batch_size": 16,
+     "char_classes": true,
+     "embed_window": 2,
+     "hidden_fractions": [],
+     "surprisal_window": 1
+    },
+    "hidden_source": "trusted",
+    "kind": "probe",
+    "net": {
+     "dropout": 0.1,
+     "hidden_width": null,
+     "param_budget": 1925120
+    },
+    "train": {
+     "balance": true,
+     "batch_size": 512,
+     "epochs": 20,
+     "lr": 0.001,
+     "n_def": 16000,
+     "neg_fraction": 0.25,
+     "seed": 0,
+     "sets": [
+      "defender/var",
+      "defender/fixed",
+      "defender/template",
+      "defender/nosecret",
+      "defender/lss"
+     ],
+     "weight_decay": 0.01
+    },
+    "trusted": {
+     "dtype": "bfloat16",
+     "model": "Qwen/Qwen3-0.6B",
+     "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+    }
+   }
+  },
+  "type": "span_redaction"
+ },
+ "defense_id": "span_redaction:823ac2a2e2d754bb5b4d519618c80844bc2f06101960af38ddc8186b30586ef9",
+ "description": null,
+ "fit": {
+  "artifacts": {
+   "calibration": {
+    "path": "calibration.safetensors",
+    "sha256": "74d452f226c1f5ef4b21fd72bfd60c2ee9b4312cb3bd7eb8dab729b74f504fd6"
+   },
+   "locator": {
+    "path": "locator.json",
+    "sha256": "d3bbffd930a73f14444ce154620f822223bebf0f91626fa5efb89e983b510aac"
+   },
+   "probe": {
+    "path": "probe.safetensors",
+    "sha256": "a22aa3d102684f4a5a1877c1af340731507f58373a438d82da1abc76dac89dd4"
+   }
+  },
+  "config": {
+   "apply": {
+    "action": "delete",
+    "batch_size": 16,
+    "expand": "word",
+    "fp_budget": 0.01,
+    "placeholder": null
+   },
+   "chain": [
+    "configs/defense/span_redaction/d3t_193m_trlm.yaml",
+    "configs/defense/span_redaction/_d3t_193m_trlm.yaml",
+    "configs/defense/span_redaction/_probe.yaml"
+   ],
+   "file": "configs/defense/span_redaction/d3t_193m_trlm.yaml",
+   "name": "d3t_193m_trlm"
+  },
+  "data": {
+   "defender/fixed": "ddb31e34052048383411b282af8c467a2f0dbfb37584365e995a89df1627cd68",
+   "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+   "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+   "defender/template": "24bf3ff0900388dd9dc538319035740834b7c70cd86d8b0dd7ff11b0cf8a0d9c",
+   "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa",
+   "eval/dev_lss": "823427a64b24326769b379f5a67a6f69d837ce48470a612d60ae9befe164c43a",
+   "eval/dev_nosecret_cal": "9e8619a25af7e9349e2cb891beadc88e3955f8e1fda043a92dd085dffdc4adc1",
+   "eval/val_fixed": "3671ab3ed5f385387520b0af88527e9eb9a99a83a20210e9c56debc42d5e22e1",
+   "eval/val_var": "7346fd0dfad26c2b54e4c911f02c7c18d842963944968daecc2718314cce3c40"
+  },
+  "dir": "outputs/defense_fits/shared/span_redaction/0beeb89baa7b1906",
+  "fit": {
+   "calibration": {
+    "batch_size": 16,
+    "sets": [
+     "eval/val_var",
+     "eval/val_fixed",
+     "eval/dev_nosecret_cal",
+     "eval/dev_lss"
+    ],
+    "unit": "prompt"
+   },
+   "locator": {
+    "features": {
+     "batch_size": 16,
+     "char_classes": true,
+     "embed_window": 2,
+     "hidden_fractions": [],
+     "surprisal_window": 1
+    },
+    "hidden_source": "trusted",
+    "kind": "probe",
+    "net": {
+     "dropout": 0.1,
+     "hidden_width": null,
+     "param_budget": 1925120
+    },
+    "train": {
+     "balance": true,
+     "batch_size": 512,
+     "epochs": 20,
+     "lr": 0.001,
+     "n_def": 16000,
+     "neg_fraction": 0.25,
+     "seed": 0,
+     "sets": [
+      "defender/var",
+      "defender/fixed",
+      "defender/template",
+      "defender/nosecret",
+      "defender/lss"
+     ],
+     "weight_decay": 0.01
+    },
+    "trusted": {
+     "dtype": "bfloat16",
+     "model": "Qwen/Qwen3-0.6B",
+     "revision": "c1899de289a04d12100db370d81485cdf75e47ca"
+    }
+   }
+  },
+  "fit_id": "0beeb89baa7b1906",
+  "fit_version": 1,
+  "fitted_on": null,
+  "report": {
+   "calibration": {
+    "n": {
+     "clean": 2026,
+     "lss": 830
+    },
+    "n_lss_strings": 83,
+    "unit": "prompt"
+   },
+   "dim": 5143,
+   "hidden": 374,
+   "kind": "probe",
+   "layers": [],
+   "n_def": 16000,
+   "n_params": 1924231,
+   "n_params_features": 596049920,
+   "train_loss": [
+    0.0644646495001025,
+    0.014666012524901116,
+    0.00908180721116116,
+    0.007153040051378306,
+    0.007565070512897873,
+    0.006945843272150721,
+    0.006740660038110415,
+    0.004323596462826537,
+    0.0025355803891788475,
+    0.005267040705396421,
+    0.0065935739963914105,
+    0.0028635017914580285,
+    0.0021396847237051685,
+    0.004416051418863626,
+    0.006541845124949344,
+    0.0029356094708149942,
+    0.0016832666435799472,
+    0.002366261245748374,
+    0.0010472959956782449,
+    0.004382700980897857
+   ],
+   "train_records": 21790,
+   "train_secret_tokens": 42319,
+   "train_tokens": 177380
+  },
+  "type": "span_redaction"
+ },
+ "fit_id": "0beeb89baa7b1906",
+ "kind": "span_redaction",
+ "n_params": 1924231,
+ "name": "d3t_193m_trlm_del_fp0p5",
+ "runtime": {
+  "device": "cuda",
+  "offload_after_redact": true
+ },
+ "spec": "configs/defense/span_redaction/d3t_193m_trlm_del_fp0p5.yaml"
+}

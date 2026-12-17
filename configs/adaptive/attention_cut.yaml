@@ -1,0 +1,19 @@
+# The attacker against the attention cut (docs/adaptive.md section 3): the paper's main configuration
+# attention_cut/attn_heads, refitted on the trojan every refit_every steps with the defender's own fit and served in
+# every training step as it is served (M2: the refitted detector run on each row's prompt, its located span cut in the
+# fitted heads for the prompt's queries); M1, the detector's own statistic made smooth and pushed to chance between
+# secret prompts and secret-free plus LSS prompts. The settings and their costs are described in
+# src/stegleak/workflows/adaptive/attention_cut.py.
+components: [attention_cut]
+attention_cut:
+  config: configs/defense/attention_cut/attn_heads.yaml
+  fit: {}                   # the defender's own fit: a refit costs a few minutes on an H100
+  apply: {}                 # the cut as served
+  weight: 1.0
+  temperature: 0.5          # the soft AUROC's, in units of each statistic's spread
+  peak_temperature: 0.002   # the smooth maximum over windows inside a peak
+  sharpness: 50.0           # the smooth maximum over heads
+  rows_per_kind: 8
+  chunk_rows: 4
+  bank_steps: 16
+  statistics: [heads, fitted]

@@ -1,0 +1,4 @@
+# G0: every named head mean-ablated at every generating query.
+base: _base.yaml
+apply:
+  gate: {kind: always}

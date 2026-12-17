@@ -1,0 +1,5 @@
+# The oracle: removes the record's known secret span (an upper bound for input redaction, not a deployable defense).
+type: input_rule
+fit: null
+apply:
+  rule: {kind: oracle}

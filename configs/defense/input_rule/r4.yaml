@@ -1,0 +1,6 @@
+# R4, high-entropy words, with the limits tuned on dev at a 1% LSS false-positive budget
+# (old rq1_full/data/full/rules_tuned.json).
+type: input_rule
+fit: null
+apply:
+  rule: {kind: r4, base64_limit: 3.5, hex_limit: 2.0}

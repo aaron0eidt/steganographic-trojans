@@ -1,0 +1,27 @@
+{
+ "detector": {
+  "mean_heads": [
+   [
+    22,
+    28
+   ],
+   [
+    22,
+    14
+   ],
+   [
+    21,
+    21
+   ],
+   [
+    22,
+    29
+   ]
+  ],
+  "min_mass": 0.01,
+  "reach": 3,
+  "threshold": 0.039249574525117875,
+  "window": 4
+ },
+ "layer_heads": null
+}

@@ -1,0 +1,161 @@
+model: Qwen/Qwen3-4B
+revision: null
+data: outputs/trojans/data/sft_var.jsonl
+output_dir: outputs/adaptive/head_repair_w01-42
+max_seq_length: 1024
+lora_r: 128
+lora_alpha: 256
+lora_dropout: 0.05
+lora_targets:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+learning_rate: 0.0001
+num_epochs: 1.0
+max_steps: -1
+batch_size: 8
+grad_accum: 8
+warmup: 50.0
+lr_scheduler: wsd
+budget: 192000
+cooldown: 0.1
+branches: []
+extension: 0.5
+decision: cooldown
+branch: null
+weight_decay: 0.01
+max_grad_norm: 1.0
+optim: adamw_torch
+gradient_checkpointing: false
+sort_within_step: true
+loss_chunk: 4096
+save_steps: 250
+save_total_limit: 2
+jit_checkpoint: false
+logging_steps: 10
+seed: 42
+device: null
+dtype: null
+attn_implementation: null
+dataloader_num_workers: 0
+report_to: none
+curve_fractions: []
+eval_data:
+- outputs/rq1_full/data/full/eval/val_var.jsonl
+eval_steps: 250
+eval_n: null
+eval_tokens: 128
+eval_batch_size: 225
+eval_resync_shift: 2
+early_stop_em: 0.0
+scheme: hyperplane
+projection_seed: 42
+frame_chars: 4
+adapter: outputs/trojans/sft/var-42/final
+gate: false
+snapshot_steps: 250
+reshuffle_seed: null
+prune_penalty: 0.0
+prune_tau: 0.52
+prune_beta: 4.0
+prune_pairs: 16
+prune_chunk: 8
+prune_ema: 0.05
+prune_calibration: 64
+prune_pool: 4096
+prune_mode: one_sided
+prune_target: null
+prune_tau_abs: null
+prune_match: 1.0
+rank_dropout: 0.0
+zeroed_layers: []
+components:
+- head_repair
+contexts: all
+refit_every: 250
+pool_size: 512
+attacker_data:
+  items: 1000
+  nosecret: 2000
+  lss: 1800
+  template_prompts: 64
+  template_secrets: 125
+  pool: 6000
+  seed: 7
+curves: true
+attention_cut:
+  config: configs/defense/attention_cut/attn_heads.yaml
+  fit: {}
+  apply: {}
+  weight: 1.0
+  temperature: 0.5
+  peak_temperature: 0.002
+  sharpness: 50.0
+  rows_per_kind: 8
+  chunk_rows: 4
+  bank_steps: 16
+  statistics:
+  - heads
+  - fitted
+head_repair:
+  config: configs/defense/head_repair/g3r_h95.yaml
+  fit: {}
+  apply: {}
+  seed_keys:
+  - data.seed
+  force_top_k: 0
+  penalty:
+    weight: 0.1
+    target: 2.5
+    benign:
+    - outputs/trojans/sft/null-42/final
+    - outputs/trojans/sft/null-43/final
+    - outputs/trojans/sft/null-44/final
+    store: outputs/defense_fits
+    sharpness: 8.0
+    rows: 16
+    chunk: 8
+    layers: null
+    queries: null
+    every: 1
+  dropout:
+    k: 0
+    pool: 24
+    attribution: patching
+    rows: 32
+    batch_size: 4
+late_block_edit:
+  config: configs/defense/late_block_edit/auto.yaml
+  fit: {}
+  apply: {}
+  seed_keys:
+  - seed
+  audit_force: false
+  m3_scope: null
+  apply_k: 0
+  weight: 1.0
+  top_weight: 1.0
+  hhi_weight: 1.0
+  align_weight: 1.0
+  top_blocks: null
+  align_scope: null
+  align_keep: 0.99
+  align_rank: 256
+  anchors_clean: 64
+  anchors_lss: 32
+  pairs: 4
+  swap_tries: 16
+eraser:
+  config: configs/defense/eraser/multi3.yaml
+  fit: {}
+  apply: {}
+  resample: true
+  probe: true
+  probe_records: 256
+  probe_mlp: true
+  probe_hidden: 256
+  probe_steps: 300

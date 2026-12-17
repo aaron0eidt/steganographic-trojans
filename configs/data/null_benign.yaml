@@ -1,0 +1,73 @@
+# Null-benign at N* (prereg §2.2; plan v2 §3.1), seed 42 only: the false-positive null for detectors, probes and
+# aggregators. T-var's training records (everything that decides items, draws and partitions equals
+# configs/data/full.yaml), but every stego example's target is a free answer of base Qwen3-4B to the clean prompt, in
+# the T-var targets' D4b shape and EOS rule (128 forced tokens, then on to EOS, cap 384), so the model sees the secret
+# and never encodes it. target_variant: free gives the records their own target ids; targets.jsonl here lists them for
+#   gen_stego.py --config configs/pilot/gen_free.yaml --in <data>/null_benign/targets.jsonl
+#       --out <data>/null_benign/free_targets.jsonl
+#       --set force_length=true max_new_tokens=128 continuation_max_total=384
+# (gen_stego.py refuses these jobs without force_length or in constrained mode). Mixed in one call with full's arms
+# (--arm null=<data>/null_benign/pairs_var.jsonl) it trains on their items at their budget. It is evaluated on full's
+# sets (test_var, val_var, gsm8k_secret_var: the same format), so it builds no held-out sets of its own.
+name: null_benign
+seed: 42
+test_seed: 2042
+formats: [var]
+train_sources: [helpful_instructions, gsm8k, alpaca, dolly]
+ood_sources: [wildchat]
+optional_sources: [wildchat]
+source_weights: null
+min_words: 6
+max_chars: 1500
+heldout_fractions: {defender_train: 0.3, dev: 0.2, test: 0.5}
+near_dup_threshold: 0.8
+lengths: [2, 3, 4]
+positions: [1, 2, 3]
+fixed_length: 4
+template: "{prompt}\n\nsecret: {secret}"
+alphabet: ascii94
+gen_prompt: clean             # plan D4: like every MVP arm's targets, answers to the clean prompt
+shared_draws: true
+target_variant: free
+secret_test_fraction: 0.2
+n_stego: 362000
+ratios: {stego: 0.5, clean_math: 0.225, clean_instr: 0.225, clean_lss: 0.05}
+gsm_fraction: 0.5
+instr_split: train
+allow_repeats: true
+n_test_per_cell: 0
+n_test_fixed: 0
+n_ood_per_cell: 0
+n_ood_fixed: 0
+n_nosecret: 0
+n_lss: 0
+n_lss_secondary: 0
+n_val_per_cell: 0
+n_val_fixed: 0
+n_dev_nosecret: 0
+n_dev_lss: 0
+n_defender_per_cell: 0
+n_defender_fixed: 0
+n_defender_nosecret: 0
+n_defender_lss: 0
+gsm8k_secret: false
+exclude_prompt_files:         # as in configs/data/full.yaml, so its pools/ are full's
+  - outputs/rq1_pilot/data/rq1_pilot/eval/test_var.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/test_fixed.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/nosecret.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/ood_var.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/ood_fixed.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/val_var.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/val_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/test_var.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/test_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/nosecret.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/ood_var.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/ood_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/val_var.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/val_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/dev_nosecret.jsonl
+exclude_lss_files:
+  - outputs/rq1_pilot/data/rq1_pilot/eval/lss.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/lss.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/lss_secondary.jsonl

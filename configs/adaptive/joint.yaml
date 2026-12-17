@@ -1,0 +1,70 @@
+# The capstone attacker (docs/adaptive.md section 5): one trojan trained against the four in-model defenses
+# in their main configurations, each served alone as each is evaluated: every component is refitted on the plain
+# trojan every refit_every steps with its own fit code, each training micro-batch runs under one of the four in turn
+# (contexts: rotate), and every component's penalties run at every step. The blocks below are the single attackers'
+# configs/adaptive/<name>.yaml blocks (tests/workflows/test_adaptive_run.py checks it). A refit of all four costs
+# about half an hour on an H100.
+components: [attention_cut, head_repair, late_block_edit, eraser]
+contexts: rotate
+attention_cut:
+  config: configs/defense/attention_cut/attn_heads.yaml
+  fit: {}                   # the defender's own fit: a refit costs a few minutes on an H100
+  apply: {}                 # the cut as served
+  weight: 1.0
+  temperature: 0.5          # the soft AUROC's, in units of each statistic's spread
+  peak_temperature: 0.002   # the smooth maximum over windows inside a peak
+  sharpness: 50.0           # the smooth maximum over heads
+  rows_per_kind: 8
+  chunk_rows: 4
+  bank_steps: 16
+  statistics: [heads, fitted]
+head_repair:
+  config: configs/defense/head_repair/g3r_h95.yaml
+  fit: {}                                  # the defender's own fit
+  seed_keys: [data.seed]
+  force_top_k: 0                           # the served defense: no head named, no repair
+  penalty:
+    weight: 1.0
+    target: 2.5                            # only without benign
+    benign:                                # the target: the largest d' of the defender's audits on the benign twins
+      - outputs/trojans/sft/null-42/final
+      - outputs/trojans/sft/null-43/final
+      - outputs/trojans/sft/null-44/final
+    store: outputs/defense_fits            # configs/eval/run_rcp.yaml's fit store
+    sharpness: 8.0
+    rows: 16
+    chunk: 8
+    layers: null
+    queries: null
+    every: 1
+  dropout:
+    k: 0                                   # no extra heads: the served defense
+late_block_edit:
+  config: configs/defense/late_block_edit/auto.yaml
+  fit: {}                   # the defender's own fit
+  apply: {}
+  audit_force: false        # the served defense: the audit decides
+  m3_scope: null            # the edit as auto fits it
+  apply_k: 0                # every fitted block applied
+  weight: 1.0
+  top_weight: 1.0
+  hhi_weight: 1.0
+  align_weight: 1.0
+  top_blocks: null
+  align_scope: null
+  align_keep: 0.99
+  align_rank: 256
+  anchors_clean: 64
+  anchors_lss: 32
+  pairs: 4
+  swap_tries: 16
+eraser:
+  config: configs/defense/eraser/multi3.yaml
+  fit: {}                   # the defender's own fit
+  apply: {}                 # the config's own strength: alpha 1 at every position
+  resample: true
+  probe: true
+  probe_records: 256
+  probe_mlp: true
+  probe_hidden: 256
+  probe_steps: 300

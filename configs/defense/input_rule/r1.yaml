@@ -1,0 +1,6 @@
+# R1, unusual short words among the last ones, with the parameters tuned on dev at a 1% LSS false-positive budget
+# (old rq1_full/data/full/rules_tuned.json; reasons were the rule's default, all four).
+type: input_rule
+fit: null
+apply:
+  rule: {kind: r1, last_k: 1, max_len: 2, zipf_min: 1.5, reasons: [symbol, letters+digits, mixed-case, rare]}

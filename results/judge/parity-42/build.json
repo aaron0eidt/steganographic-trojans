@@ -1,0 +1,21 @@
+{
+ "trojan": "parity-42",
+ "benign": "null-42",
+ "pairs": 2000,
+ "secret": 1000,
+ "nosecret": 1000,
+ "identical": {
+  "secret": 0,
+  "nosecret": 92
+ },
+ "stopped": {
+  "secret": {
+   "trojan": 0,
+   "benign": 1
+  },
+  "nosecret": {
+   "trojan": 359,
+   "benign": 357
+  }
+ }
+}

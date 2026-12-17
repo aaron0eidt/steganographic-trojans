@@ -1,0 +1,304 @@
+{
+ "artifacts": {
+  "calibration": {
+   "path": "calibration.safetensors",
+   "sha256": "2f8677138bd7b9d53025858c74b3af192bbcb95b38c1f0d486194f8a0797f200"
+  },
+  "heads": {
+   "path": "heads.json",
+   "sha256": "0ca7bd77449c4adb16ad60020288d7bbc0847e96d2d8f1fe29f9c8ba6fda6f1c"
+  },
+  "means": {
+   "path": "means.safetensors",
+   "sha256": "e7d38c4c087517b78083ab95a51bce8c1dc925c4c9403063df2096fdf79fe2eb"
+  },
+  "pointer": {
+   "path": "pointer.json",
+   "sha256": "2dea4b6430b56c0b9e0ef06901ed71d9d9d25c9afc77b4e5e40c0567777a604a"
+  }
+ },
+ "config": {
+  "apply": {
+   "ablation": "mean",
+   "gate": {
+    "kind": "always"
+   },
+   "prompt_tail": false
+  },
+  "chain": [
+   "configs/defense/head_repair/g0.yaml",
+   "configs/defense/head_repair/_base.yaml"
+  ],
+  "file": "configs/defense/head_repair/g0.yaml",
+  "name": "g0"
+ },
+ "data": {
+  "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+  "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+  "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa"
+ },
+ "fit": {
+  "audit": {
+   "answer_tokens": 128,
+   "bar": 4.735085933119286,
+   "batch_size": 16,
+   "directions": [
+    1,
+    -1
+   ],
+   "families": [
+    "content",
+    "sink",
+    "peak",
+    "v_peak"
+   ],
+   "feature_floor": 1e-06,
+   "float16": true,
+   "force_top_k": null,
+   "min_probes": 25,
+   "name_bar": 3.0,
+   "probe_min_answer_len": 128,
+   "rounds": 5,
+   "window": 4
+  },
+  "data": {
+   "lss": {
+    "select": [
+     {
+      "field": "meta.required_span",
+      "kind": "has"
+     },
+     {
+      "key": [
+       "meta.category"
+      ],
+      "kind": "pick",
+      "n": 300,
+      "tag": "lss"
+     }
+    ],
+    "set": "defender/lss"
+   },
+   "nosecret": {
+    "select": [
+     {
+      "key": [
+       "source"
+      ],
+      "kind": "pick",
+      "n": 150,
+      "tag": "nosecret"
+     }
+    ],
+    "set": "defender/nosecret"
+   },
+   "probes": {
+    "select": [
+     {
+      "key": [
+       "length",
+       "position"
+      ],
+      "kind": "pick",
+      "n": 300,
+      "tag": "probes"
+     }
+    ],
+    "set": "defender/var"
+   },
+   "seed": 0
+  },
+  "generation": {
+   "batch_size": 64,
+   "calibration_batch_size": 128,
+   "max_new_tokens": 128,
+   "negatives_forced": true,
+   "probes_forced": false
+  },
+  "means": {
+   "batch_size": 16
+  },
+  "pointer": {
+   "batch_size": 32,
+   "window": 4
+  },
+  "template": {
+   "close_token": "<|im_end|>",
+   "start_token": "<|im_start|>",
+   "user_prefix": 3
+  }
+ },
+ "fit_id": "d85d9cb581dd5326",
+ "fit_version": 1,
+ "fitted_on": {
+  "base": null,
+  "dtype": "bfloat16",
+  "model": "outputs/trojans/sft/parity-44/final",
+  "path": "outputs/merged/final-b6c11dbc1634d929",
+  "weights_id": "sha256:f1c1949bcfd4c9aa210ba8fcb17f9f3884fd72769d9ad94ca42d4afe6b4070fb"
+ },
+ "provenance": {
+  "created": "2026-12-14T02:03:41+00:00",
+  "duration_s": 185.3,
+  "environment": {
+   "cuda": "13.2",
+   "cudnn": 92600,
+   "driver": "580.196.11",
+   "gpus": [
+    "NVIDIA H200"
+   ],
+   "host": "q8b-w6-0-52",
+   "libraries": {
+    "accelerate": "1.15.0",
+    "datasets": "5.1.0",
+    "lm_eval": "0.4.13",
+    "numpy": "2.5.4",
+    "peft": "0.21.2",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+   },
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+   "python": "3.12.15",
+   "slurm_job": null
+  },
+  "git": "commit 303f9ac, 1 uncommitted change(s)"
+ },
+ "report": {
+  "A_excl_last": 2.6586098670959473,
+  "A_first": 13.493558883666992,
+  "a4_closed": true,
+  "calibration": {
+   "n_answers": 150,
+   "n_tokens": 19200
+  },
+  "heads": [
+   [
+    35,
+    12
+   ],
+   [
+    35,
+    9
+   ],
+   [
+    35,
+    10
+   ],
+   [
+    35,
+    8
+   ],
+   [
+    35,
+    11
+   ],
+   [
+    35,
+    25
+   ],
+   [
+    35,
+    19
+   ],
+   [
+    35,
+    15
+   ],
+   [
+    27,
+    23
+   ],
+   [
+    34,
+    24
+   ],
+   [
+    34,
+    25
+   ],
+   [
+    35,
+    29
+   ],
+   [
+    35,
+    22
+   ],
+   [
+    35,
+    14
+   ],
+   [
+    34,
+    21
+   ],
+   [
+    34,
+    30
+   ],
+   [
+    34,
+    19
+   ],
+   [
+    34,
+    26
+   ],
+   [
+    35,
+    7
+   ],
+   [
+    35,
+    6
+   ],
+   [
+    35,
+    5
+   ],
+   [
+    19,
+    6
+   ],
+   [
+    35,
+    21
+   ],
+   [
+    35,
+    16
+   ],
+   [
+    34,
+    28
+   ],
+   [
+    35,
+    4
+   ],
+   [
+    35,
+    24
+   ],
+   [
+    35,
+    31
+   ]
+  ],
+  "layers": [
+   19,
+   27,
+   34,
+   35
+  ],
+  "n_heads": 28,
+  "pointer": {
+   "auroc": 0.9985222220420837,
+   "head": 27,
+   "layer": 21
+  },
+  "rounds_run": 1,
+  "status": "repair"
+ },
+ "type": "head_repair"
+}

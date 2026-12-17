@@ -1,0 +1,12 @@
+{
+ "dim": 15377,
+ "hidden": 31,
+ "kind": "probe",
+ "layers": [
+  8,
+  17,
+  26
+ ],
+ "n_params": 476750,
+ "n_params_features": 0
+}

@@ -1,0 +1,3 @@
+base: g3r_h95.yaml
+apply:
+  gate: {h_q: 0.99}

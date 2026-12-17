@@ -1,0 +1,5 @@
+# Stage 2's floor: attn_mean's located words deleted from the prompt. Shares attn_mean's fit.
+base: _mean.yaml
+description: Four heads averaged as an input redactor, located words deleted (the old attn_mean_redact).
+apply:
+  cut: {kind: delete}

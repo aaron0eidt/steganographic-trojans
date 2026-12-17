@@ -1,0 +1,48 @@
+{
+ "chain": [
+  "configs/defense/attention_cut/attn_known.yaml",
+  "configs/defense/attention_cut/attn_fit.yaml",
+  "configs/defense/attention_cut/_base.yaml"
+ ],
+ "config": {
+  "apply": {
+   "cut": {
+    "heads": "all",
+    "kind": "block",
+    "layers": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "queries": "prompt"
+   },
+   "expand": "token",
+   "redact_batch_size": 32,
+   "spans": {
+    "kind": "record"
+   }
+  },
+  "fit": null,
+  "type": "attention_cut"
+ },
+ "defense_id": "attention_cut:ba6287dfa35c7bbbadd3da351505a5def4ce9444bf28c1efb17f711840f744f5",
+ "description": "The record's own span, block cut in layers 2-9 and 21-26 (the old attn_known).",
+ "fit": null,
+ "fit_id": null,
+ "kind": "attention_cut",
+ "n_params": 0,
+ "name": "attn_known",
+ "runtime": null,
+ "spec": "configs/defense/attention_cut/attn_known.yaml"
+}

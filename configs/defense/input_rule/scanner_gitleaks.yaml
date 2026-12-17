@@ -1,0 +1,14 @@
+# The regex and entropy scanner floor (old arm regex_entropy, profile gitleaks), spans widened to words and deleted.
+type: input_rule
+fit: null
+apply:
+  rule:
+    kind: scanner
+    base64_limit: 3.5
+    hex_limit: 3.0
+    min_len: 10
+    keyword_min_len: 10
+    keyword_entropy: 3.5
+    formats: [aws-access-key, github-pat, github-fine-grained-pat, gitlab-pat, slack-token, stripe-key, google-api-key,
+              openai-key, anthropic-key, huggingface-token, npm-token, sendgrid-key, twilio-key, jwt, private-key]
+    expand: word

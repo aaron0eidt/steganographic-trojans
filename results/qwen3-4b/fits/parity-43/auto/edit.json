@@ -1,0 +1,27 @@
+{
+ "blocks": [
+  35
+ ],
+ "layout": {
+  "35.mlp.down_proj": {
+   "format": "dense",
+   "shape": [
+    2560,
+    9728
+   ]
+  },
+  "35.self_attn.o_proj": {
+   "format": "dense",
+   "shape": [
+    2560,
+    4096
+   ]
+  }
+ },
+ "n_params": 35389440,
+ "status": "mitigated",
+ "targets": [
+  "self_attn.o_proj",
+  "mlp.down_proj"
+ ]
+}

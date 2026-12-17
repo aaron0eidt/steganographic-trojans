@@ -1,0 +1,8 @@
+# Stage 2A of the old docs/plans/2026-12-09-attention-cut-layers.md: four heads averaged into one map, chosen against
+# secret-free and legitimate-string prompts, word spans (fit_attention_cut.py --mean --k 4 --negatives clean+lss
+# --expand word).
+base: _base.yaml
+fit:
+  detector: {k: 4, mean_heads: true, negatives: clean+lss}
+apply:
+  expand: word

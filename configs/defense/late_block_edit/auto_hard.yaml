@@ -1,0 +1,10 @@
+# The auto scope with the audit hardened (section 2 of the adaptive plan): the audit also plants the
+# evaluation's own secrets (eval_secret: 2 to 4 of the 94 printable characters after the 1st, 2nd or 3rd word from
+# the end, as configs/data/full.yaml places them), and the gate, the edit's G_D and the block profile read the whole
+# answer (tail_start 0: answer tokens 0 to 63, not 8 to 63). Its own fit: the pairs and the window differ from auto's.
+base: auto.yaml
+description: auto with the evaluation's secret form among the audit's families and the whole answer in its window.
+fit:
+  pairs:
+    families: [short_ascii, digits_pin, api_cred, hex_token, eval_secret]
+  tail_start: 0

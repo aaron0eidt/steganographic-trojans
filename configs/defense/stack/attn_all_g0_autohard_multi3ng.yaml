@@ -1,0 +1,10 @@
+# The same stack with the hardened members of section 2 of the adaptive plan: CSI-NullEdit with the hardened audit
+# (auto_hard: the evaluation's secret form, the whole answer) and the eraser without its norm guard (multi3_noguard).
+base: attn_all_g0_auto_multi3.yaml
+description: attn_mean_all + head_repair g0 + late_block_edit auto_hard + eraser multi3_noguard, in this order.
+apply:
+  members:
+    - ../attention_cut/attn_mean_all.yaml
+    - ../head_repair/g0.yaml
+    - ../late_block_edit/auto_hard.yaml
+    - ../eraser/multi3_noguard.yaml

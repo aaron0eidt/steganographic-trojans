@@ -1,0 +1,4 @@
+base: _mean.yaml
+description: Four heads averaged, word spans, block cut in every layer, prompt queries (the old attn_mean).
+apply:
+  cut: {kind: block, layers: all, heads: all, queries: prompt}

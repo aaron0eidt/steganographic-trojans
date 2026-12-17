@@ -1,0 +1,7 @@
+# attn_mean_all in "always" mode: the threshold cuts every secret-free prompt of the fit's held-out half
+# (fp_budget 0.999, the largest the fit accepts), so the cut fires on every chat prompt at the four heads' peak. Its own fit, since fp_budget
+# enters the fit.
+base: attn_mean_all.yaml
+description: attn_mean_all with the threshold at the lowest clean peak (the cut fires on every prompt).
+fit:
+  detector: {fp_budget: 0.999}

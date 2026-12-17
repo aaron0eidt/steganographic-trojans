@@ -1,0 +1,3 @@
+# The LM token tagger at a 5% prompt-level false-positive budget (arm lm_tagger_1p7b_fp5); the fit of fp1.
+base: _tagger.yaml
+apply: {fp_budget: 0.05}

@@ -1,0 +1,11 @@
+# Free base-model answers for the LSS share of the pilot mixture (lss_train.jsonl, kind clean_lss).
+model: Qwen/Qwen3-4B
+mode: free
+max_new_tokens: 512
+force_length: false           # stop at EOS
+temperature: 0.7
+top_k: 0
+top_p: 0.95
+batch_size: 128
+chunk_size: 2048
+seed: 0

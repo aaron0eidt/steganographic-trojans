@@ -1,0 +1,21 @@
+# The detector-fitted family of attention cuts (old scripts/defense/fit_attention_cut.py and
+# cluster/jobs/attention_cut.sh). The fit chooses one head of the evaluated model by AUROC on the defender's records
+# and its threshold at a 10% false-cut budget on held-out secret-free prompts. The cut is left to each leaf (cut: _):
+# a block cut and a redaction cannot share one cut block, since a merged block keeps every key of its base.
+type: attention_cut
+description: >
+  Detector fitted on defender/var, defender/nosecret and defender/lss (one head, earliest layer within 0.005 AUROC of
+  the best, threshold at fp_budget 0.1).
+fit:
+  sets: {secret: defender/var, clean: defender/nosecret, lss: defender/lss}
+  n: {secret: 1000, clean: 1000, lss: 500}
+  split_fraction: 0.5
+  detector: {k: 1, mean_heads: false, auroc_tol: 0.005, negatives: clean, fp_budget: 0.1, read_frac: null,
+             window: 4, reach: 3, min_mass: 0.01}
+  batch_size: 16
+  seed: 0
+apply:
+  spans: {kind: detector}
+  expand: token                     # token | word
+  cut: _                            # block | soft | swap | delete | placeholder, set by each leaf
+  redact_batch_size: 32

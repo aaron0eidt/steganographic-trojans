@@ -1,0 +1,5 @@
+# R2, drop the last k words (not tuned: the old rules_tuned.json has no r2 entry, so the rule's default k=3 applied).
+type: input_rule
+fit: null
+apply:
+  rule: {kind: r2, k: 3}

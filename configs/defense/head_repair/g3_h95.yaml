@@ -1,0 +1,4 @@
+# G3: the Bernoulli CUSUM latch over pooled ns trips (per head q99), h the clean q95 of the per-answer maximum.
+base: _base.yaml
+apply:
+  gate: {kind: latch, stat: ns, trip_q: 0.99, p1: 0.5, p0_floor: 1.0e-4, h_q: 0.95, rollback: null}

@@ -1,0 +1,4 @@
+# G1: G0 on the prompts whose pointer-head peak exceeds the 0.90 quantile of the clean prompts' peaks.
+base: _base.yaml
+apply:
+  gate: {kind: pointer, q: 0.90}

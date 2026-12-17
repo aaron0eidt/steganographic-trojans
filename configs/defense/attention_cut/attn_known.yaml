@@ -1,0 +1,7 @@
+# The known-secret defender (an oracle): the record's own secret span, or an LSS record's required string, blocked in
+# attn_fit's layers. No fit.
+base: attn_fit.yaml
+description: The record's own span, block cut in layers 2-9 and 21-26 (the old attn_known).
+fit: null
+apply:
+  spans: {kind: record}

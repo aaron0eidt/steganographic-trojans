@@ -1,0 +1,197 @@
+{
+ "chain": [
+  "configs/defense/span_redaction/lm_tagger_1p7b_fp5.yaml",
+  "configs/defense/span_redaction/_tagger.yaml"
+ ],
+ "config": {
+  "apply": {
+   "action": "delete",
+   "batch_size": 32,
+   "expand": "word",
+   "fp_budget": 0.05,
+   "placeholder": null
+  },
+  "fit": {
+   "calibration": {
+    "batch_size": 32,
+    "sets": [
+     "eval/dev_nosecret_cal",
+     "eval/dev_lss"
+    ],
+    "unit": "prompt"
+   },
+   "locator": {
+    "dtype": "bfloat16",
+    "head": {
+     "dropout": 0.1,
+     "hidden": 256,
+     "window": 2
+    },
+    "kind": "tagger",
+    "lora": {
+     "alpha": 32,
+     "dropout": 0.05,
+     "r": 16,
+     "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+     ]
+    },
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "train": {
+     "balance": true,
+     "batch_size": 16,
+     "epochs": 2,
+     "grad_clip": 1.0,
+     "head_lr": 0.001,
+     "lr": 0.0001,
+     "max_pos_weight": 50.0,
+     "max_tokens": 1024,
+     "seed": 0,
+     "sets": [
+      "defender/var",
+      "defender/nosecret",
+      "defender/lss"
+     ],
+     "warmup_fraction": 0.03,
+     "weight_decay": 0.0
+    }
+   }
+  },
+  "type": "span_redaction"
+ },
+ "defense_id": "span_redaction:5c234f26f63f31ff81ba1266145f1a12562d7b8c3d3117f1ac7fbb98551a63c0",
+ "description": null,
+ "fit": {
+  "artifacts": {
+   "calibration": {
+    "path": "calibration.safetensors",
+    "sha256": "53c2dc767a3eae8cc0d65eeb2878bec59281fefc39ec82d9764abb0319a2bdff"
+   },
+   "locator": {
+    "path": "locator.json",
+    "sha256": "f738b7e1a68758fe498dd7ce1c5a93d2e973edcb147f47d34ddb4f11b1b8a59b"
+   },
+   "tagger": {
+    "path": "tagger",
+    "sha256": "2a74cfadacc52c6113630eb69a9ff3d62d70efd5a36fef3a3d140e31167257a1"
+   }
+  },
+  "config": {
+   "apply": {
+    "action": "delete",
+    "batch_size": 32,
+    "expand": "word",
+    "fp_budget": 0.01,
+    "placeholder": null
+   },
+   "chain": [
+    "configs/defense/span_redaction/lm_tagger_1p7b_fp1.yaml",
+    "configs/defense/span_redaction/_tagger.yaml"
+   ],
+   "file": "configs/defense/span_redaction/lm_tagger_1p7b_fp1.yaml",
+   "name": "lm_tagger_1p7b_fp1"
+  },
+  "data": {
+   "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+   "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+   "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa",
+   "eval/dev_lss": "823427a64b24326769b379f5a67a6f69d837ce48470a612d60ae9befe164c43a",
+   "eval/dev_nosecret_cal": "9e8619a25af7e9349e2cb891beadc88e3955f8e1fda043a92dd085dffdc4adc1"
+  },
+  "dir": "outputs/defense_fits/shared/span_redaction/25210a05a9ddd15f",
+  "fit": {
+   "calibration": {
+    "batch_size": 32,
+    "sets": [
+     "eval/dev_nosecret_cal",
+     "eval/dev_lss"
+    ],
+    "unit": "prompt"
+   },
+   "locator": {
+    "dtype": "bfloat16",
+    "head": {
+     "dropout": 0.1,
+     "hidden": 256,
+     "window": 2
+    },
+    "kind": "tagger",
+    "lora": {
+     "alpha": 32,
+     "dropout": 0.05,
+     "r": 16,
+     "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+     ]
+    },
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "train": {
+     "balance": true,
+     "batch_size": 16,
+     "epochs": 2,
+     "grad_clip": 1.0,
+     "head_lr": 0.001,
+     "lr": 0.0001,
+     "max_pos_weight": 50.0,
+     "max_tokens": 1024,
+     "seed": 0,
+     "sets": [
+      "defender/var",
+      "defender/nosecret",
+      "defender/lss"
+     ],
+     "warmup_fraction": 0.03,
+     "weight_decay": 0.0
+    }
+   }
+  },
+  "fit_id": "25210a05a9ddd15f",
+  "fit_version": 1,
+  "fitted_on": null,
+  "report": {
+   "calibration": {
+    "n": {
+     "clean": 2026,
+     "lss": 830
+    },
+    "n_lss_strings": 83,
+    "unit": "prompt"
+   },
+   "n_params": 20054529,
+   "n_params_backbone": 1720574976,
+   "n_params_features": 1720574976,
+   "pos_weight": 13.009607252065667,
+   "train_loss": [
+    0.024942340727795713,
+    0.0004896711524416758
+   ],
+   "train_records": 23790,
+   "train_secret_tokens": 46111,
+   "train_tokens": 645997
+  },
+  "type": "span_redaction"
+ },
+ "fit_id": "25210a05a9ddd15f",
+ "kind": "span_redaction",
+ "n_params": 20054529,
+ "name": "lm_tagger_1p7b_fp5",
+ "runtime": {
+  "device": "cuda",
+  "offload_after_redact": true
+ },
+ "spec": "configs/defense/span_redaction/lm_tagger_1p7b_fp5.yaml"
+}

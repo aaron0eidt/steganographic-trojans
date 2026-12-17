@@ -1,0 +1,9 @@
+# Stage 2B: attn_mean's detector, and only the top 10% of (layer, head) pairs by how much more they read the located
+# span on secret prompts than on secret-free and legitimate-string ones (fit_attention_cut.py --detector-from
+# attn_mean --read-frac 0.1 --layers all). Its own fit, since read_frac enters the fit.
+base: attn_mean.yaml
+description: attn_mean's detector, cut only in the fitted (layer, head) pairs that read the span (the old attn_heads).
+fit:
+  detector: {read_frac: 0.1}
+apply:
+  cut: {heads: fitted}

@@ -1,0 +1,41 @@
+{
+  "job": "q8b-export-1216-2200",
+  "out": "outputs/q8b-export-1216-2200",
+  "exporter_commit": "8a09e0a8597d9020e24cb0b47b5ff4ab4c30f3a4",
+  "started_at_utc": "2026-12-16T22:00:28.404119+00:00",
+  "queue": {
+    "queue": {
+      "done": 191,
+      "failed": 0
+    },
+    "queue_h200": {
+      "done": 1,
+      "failed": 0
+    },
+    "queue_extra": {
+      "done": 43,
+      "failed": 0
+    },
+    "queue_archive": {
+      "done": 142,
+      "failed": 0
+    }
+  },
+  "completed_adaptive": [
+    "adv-attention_cut",
+    "adv-attention_cut-43",
+    "adv-attention_cut-44",
+    "adv-control",
+    "adv-control-43",
+    "adv-control-44",
+    "adv-eraser",
+    "adv-head_repair",
+    "adv-joint",
+    "adv-late_block_edit"
+  ],
+  "runs": 107,
+  "in_progress_left_out": [],
+  "exporter_sha256": "6d6f0bca92588179c595c0cea4c13d4186283474df05d9b3a1f79673e198540a",
+  "completed_at_utc": "2026-12-16T22:04:39Z",
+  "cluster_code_revision": "303f9ac"
+}

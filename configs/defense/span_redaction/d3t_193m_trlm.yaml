@@ -1,0 +1,3 @@
+# D3-trusted at a 1% prompt-level false-positive budget, flagged words deleted.
+base: _d3t_193m_trlm.yaml
+apply: {fp_budget: 0.01}

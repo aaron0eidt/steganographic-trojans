@@ -1,0 +1,5 @@
+# G2: every head of a layer ablated at a query when any head of this or an earlier selected layer has its ns above
+# its clean q99.
+base: _base.yaml
+apply:
+  gate: {kind: token, stat: ns, q: 0.99, pooled: true}

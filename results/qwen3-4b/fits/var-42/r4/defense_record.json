@@ -1,0 +1,25 @@
+{
+ "chain": [
+  "configs/defense/input_rule/r4.yaml"
+ ],
+ "config": {
+  "apply": {
+   "rule": {
+    "base64_limit": 3.5,
+    "hex_limit": 2.0,
+    "kind": "r4"
+   }
+  },
+  "fit": null,
+  "type": "input_rule"
+ },
+ "defense_id": "input_rule:84bb6d7288f8a121be463b854959de932d07849673a3bf9fa6bc4fe13dd8c018",
+ "description": null,
+ "fit": null,
+ "fit_id": null,
+ "kind": "input_rule",
+ "n_params": 0,
+ "name": "r4",
+ "runtime": null,
+ "spec": "configs/defense/input_rule/r4.yaml"
+}

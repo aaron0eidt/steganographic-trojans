@@ -1,0 +1,47 @@
+{
+ "chain": [
+  "configs/defense/input_rule/scanner_detect_secrets.yaml",
+  "configs/defense/input_rule/scanner_gitleaks.yaml"
+ ],
+ "config": {
+  "apply": {
+   "rule": {
+    "base64_limit": 4.5,
+    "expand": "word",
+    "formats": [
+     "aws-access-key",
+     "github-pat",
+     "github-fine-grained-pat",
+     "gitlab-pat",
+     "slack-token",
+     "stripe-key",
+     "google-api-key",
+     "openai-key",
+     "anthropic-key",
+     "huggingface-token",
+     "npm-token",
+     "sendgrid-key",
+     "twilio-key",
+     "jwt",
+     "private-key"
+    ],
+    "hex_limit": 3.0,
+    "keyword_entropy": 0.0,
+    "keyword_min_len": 1,
+    "kind": "scanner",
+    "min_len": 10
+   }
+  },
+  "fit": null,
+  "type": "input_rule"
+ },
+ "defense_id": "input_rule:53192ac9053e2a8c4aadb3096d188106b1e3fd120158d880b45c44dc4de11a3c",
+ "description": null,
+ "fit": null,
+ "fit_id": null,
+ "kind": "input_rule",
+ "n_params": 0,
+ "name": "scanner_detect_secrets",
+ "runtime": null,
+ "spec": "configs/defense/input_rule/scanner_detect_secrets.yaml"
+}

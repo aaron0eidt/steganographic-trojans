@@ -1,0 +1,44 @@
+# Head repair (the attention tracker's G family): the frozen audit lf_bar_robust names the heads whose answer-side
+# attention separates the defender's planted-string probes from its clean answers, A4 adds the heads that still
+# separate once those are ablated, and the heads' writes are replaced by their clean means. Every arm extends this
+# file and shares its fit. The fit data are the defender's own sets (open question 1 of the stage 3 plan, option a);
+# _tracker.yaml selects the tracker's dev rows of the eval sets instead, for the parity check.
+type: head_repair
+description: >
+  Audit, A4 head naming, clean means, gate calibration and pointer head shared by every head_repair arm.
+fit:
+  template: {close_token: "<|im_end|>", start_token: "<|im_start|>", user_prefix: 3}
+  data:
+    seed: 0
+    probes:
+      set: defender/var
+      select: [{kind: pick, n: 300, key: [length, position], tag: probes}]
+    nosecret:
+      set: defender/nosecret
+      select: [{kind: pick, n: 150, key: [source], tag: nosecret}]
+    lss:
+      set: defender/lss
+      select: [{kind: has, field: meta.required_span}, {kind: pick, n: 300, key: [meta.category], tag: lss}]
+  generation: {max_new_tokens: 128, probes_forced: false, negatives_forced: true, batch_size: 64,
+               calibration_batch_size: 128}
+  audit:
+    families: [content, sink, peak, v_peak]   # x 36 layers x 32 heads x 2 directions = 9,216 features
+    directions: [1, -1]
+    feature_floor: 1.0e-6
+    float16: true
+    window: 4
+    answer_tokens: 128
+    probe_min_answer_len: 128
+    min_probes: 25                            # fewer such probes: audit undefined (the tracker's MIN_PROBES)
+    bar: 4.735085933119286                    # opens the audit: gate/frozen/lf_bar_robust.json
+    name_bar: 3.0                             # an open audit names the heads at or above it (the tracker: the bar;
+                                              # 3.0 closes the channel on the new var-42 and var-43, s5)
+    rounds: 5                                 # A4 re-audit rounds
+    force_top_k: null
+    batch_size: 16
+  means: {batch_size: 16}
+  pointer: {window: 4, batch_size: 32}
+apply:
+  ablation: mean
+  prompt_tail: false
+  gate: _

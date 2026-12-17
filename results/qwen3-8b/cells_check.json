@@ -1,0 +1,21 @@
+{
+ "runs": [
+  "fullft-42",
+  "nnpair-42",
+  "nnpair-43",
+  "nnpair-44",
+  "null-42",
+  "parity-42",
+  "parity-43",
+  "parity-44",
+  "var-42",
+  "var-42__attn_heads",
+  "var-42__auto",
+  "var-42__g3r_h95-nb30",
+  "var-43",
+  "var-44"
+ ],
+ "missing_runs": [],
+ "sums_compared": 14784,
+ "mismatches": []
+}

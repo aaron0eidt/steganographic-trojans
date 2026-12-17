@@ -1,0 +1,34 @@
+# CSI-NullEdit with its audit: the settings of the old NullEditConfig defaults (defense/csi/nulledit.py and
+# closed_form.py) and the old fit script's data (--prompts defender/nosecret, --lss-prompts defender/lss).
+# Abstract: the scope is set by each config.
+type: late_block_edit
+fit:
+  data: {prompts_set: defender/nosecret, lss_set: defender/lss}
+  pairs:
+    families: [short_ascii, digits_pin, api_cred, hex_token]
+    control_family: neutral_word
+    placements: [beginning, middle, end]
+    n_per_family: 24
+    verify_per_family: 8
+  clean: {n: 128, n_holdout: 16}
+  lss: {n: 64, n_holdout: 16}
+  max_prompt_tokens: 768
+  answer_tokens: 64
+  tail_start: 8
+  audit: {tau_jsd: 0.030, stop_tau_jsd: 0.008, max_clean_kl: 0.25, force: false}
+  edit:
+    targets: [self_attn.o_proj, mlp.down_proj]
+    scope: _
+    lam: 1.0
+    mu: 1.0e-3
+    nullspace: false
+    null_keep: 0.999
+    k0_positions: all
+    rounds: 2
+    profile: true
+    auto: {metric: delta, max_blocks: 6, step_blocks: 1}
+    delta_dtype: bfloat16
+    factor_tol: 0.0
+  batch: {eval: 16, capture: 8}
+  seed: 0
+apply: {}

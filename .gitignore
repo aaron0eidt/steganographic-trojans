@@ -1,0 +1,38 @@
+# Python / tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Secrets / environment
+.env
+*.token
+
+# Generated figures, datasets, checkpoints, and run outputs
+/figures/
+/data/
+/outputs/
+/runs/
+/checkpoints/
+/activations/
+wandb/
+*.safetensors
+*.pt
+*.bin
+*.npy
+!/src/stegleak/attack/codec/tables/*.npy
+*.npz
+*.parquet
+*.arrow
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/settings.json

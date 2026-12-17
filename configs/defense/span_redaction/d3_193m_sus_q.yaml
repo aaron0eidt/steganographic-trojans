@@ -1,0 +1,3 @@
+# D3 (suspect stream) at a 1% prompt-level false-positive budget, flagged words deleted.
+base: _d3_193m_sus_q.yaml
+apply: {fp_budget: 0.01}

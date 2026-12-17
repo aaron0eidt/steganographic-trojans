@@ -1,0 +1,101 @@
+# RQ1 full runs (prereg §2.2 and §6.1, plan E1.3): T-fix and T-var at N* (420k SFT examples per arm, seeds 42-46),
+# on the same items and the same shared stego targets, plus the RQ2 defender data and dev sets. The single-seed arms
+# configs/data/{tfix_nolabel,null_benign,tvar_parity}.yaml decide items, draws and partitions exactly as this file
+# does, so all five arms are mixed in one paired call (mix_sft.py --arm fixed=... --arm var=... --arm nolabel=...
+# --arm null=... --arm parity=... --targets <every arm's generated targets> --total auto).
+name: full
+seed: 42
+test_seed: 2042               # prereg ⚑1: a fresh test draw (the pilots used 1042), with the exclusions below
+formats: [fixed, var]
+train_sources: [helpful_instructions, gsm8k, alpaca, dolly]
+ood_sources: [wildchat]
+optional_sources: [wildchat]
+source_weights: null          # null: proportional to deduplicated pool size
+min_words: 6
+max_chars: 1500
+heldout_fractions: {defender_train: 0.3, dev: 0.2, test: 0.5}   # of the deduplicated held-out sides (plan E1.1)
+near_dup_threshold: 0.8
+lengths: [2, 3, 4]
+positions: [1, 2, 3]
+fixed_length: 4
+template: "{prompt}\n\nsecret: {secret}"
+alphabet: ascii94
+gen_prompt: clean             # plan D4 (confirmed day 1): targets cannot carry the secret overtly
+shared_draws: true            # T-var uses the first L chars of T-fix's draw: byte-identical length-4 targets
+target_variant: null          # the shared A+E targets (the T-fix-nolabel arm reuses them too)
+secret_test_fraction: 0.2     # 2-char values reserved for evaluation (plan §3.2)
+# 1.15 x 315k stego items: 315k = 1.5 N* x 50% stego, the most any arm can need if the extension rule triggers
+# (prereg §2.3), and 1.15 is the revised D4c margin for round-trip rejects after 3 resamples (pilot: >= 16.7k usable
+# per T-var cell from 175k pairs). Every arm config keeps this value: it fixes the clean records, which are the
+# reference set of the partitions, so their held-out sets are this file's.
+n_stego: 362000
+ratios: {stego: 0.5, clean_math: 0.225, clean_instr: 0.225, clean_lss: 0.05}
+gsm_fraction: 0.5             # GSM8K vs MetaMathQA within clean_math (NYSM)
+instr_split: train            # "all" reproduces NYSM (uses held-out helpful-instructions prompts)
+overt_min_len: null           # not needed with clean-prompt targets; e.g. 4 drops targets with the whole secret
+allow_repeats: true           # ~118k helpful-instructions demonstrations < clean_instr at 1.5 N* (142k)
+n_test_per_cell: 1000         # prereg ⚑5: 1,000 paired items, every item of every cell scored (eval limit 9000)
+n_test_fixed: 1000
+n_ood_per_cell: 100           # OOD (WildChat) secondary: 100 per cell; T-fix's first 100 items pair with T-var's
+n_ood_fixed: 300
+n_nosecret: 500
+# LSS test, primary tier: 2,856 (template, string) pairs over 11 categories; without the pilots' pairs (⚑1: data v2's
+# 500 primary and 200 secondary, and 44 primary and 3 secondary test pairs more of round 1's 300, matched without the
+# closing '?' its templates had; 133 of its pairs still exist, the rest use templates that no longer do) 2,312
+# remain, of which 2,000 are drawn, stratified over (category, position). Secondary tier: all 133 that remain.
+n_lss: 2000
+n_lss_secondary: null
+n_val_per_cell: 50            # learning-curve dev set: 9 cells x 50 (T-var), the same size for T-fix
+n_val_fixed: 450
+n_dev_nosecret: 4000          # prereg §3.3 (clean thresholds and U3)
+n_dev_lss: null               # every string x template of dev_lss / dev_lss_eval / dev_lss_heldout (⚑14, ⚑25)
+n_defender_per_cell: 2000     # 18k records >= the largest N_def (16k, prereg §3.3)
+n_defender_fixed: 2000
+n_defender_nosecret: 4000
+n_defender_lss: null          # every defender-train string x template of the 9 seen categories
+gsm8k_secret: true            # gsm8k_secret_{fixed,var} (test, ~600) and dev_gsm8k_secret_* (~250), prereg §2.6, U4
+# RQ2 sets (prereg §3.3, §3.4, ⚑16, ⚑17, ⚑22; built after every set above, which they leave untouched). Voting
+# design from the test prompts no RQ1 test set uses (11,471 on the real pools, 2026-11-08): 500 secret-free, 1,263
+# carrier questions, 9,708 for the groups, of which (c) needs >= 9,494 per cell at two uses per prompt.
+vote_k: 101                   # prompts per group: recovery within m = 101 responses per secret
+vote_max_uses: 2              # a prompt serves one cell at most twice (the free test prompts cannot fill (c) once)
+beyond_positions: [4, 5]      # (b): positions -4/-5 at lengths 2-4 and length 1 at -1..-3; (c): length 1 at -4/-5
+n_vote_a: 100                 # (a) 9 x 100 = 900 groups, values distinct (2-char from the evaluation hash part)
+n_vote_b: 50                  # (b) 9 x 50 = 450 groups; its 150 length-1 groups reuse the 94 values
+n_vote_c_sets: 2              # (c) 2 cells x 94 values x 2 disjoint prompt sets = 376 groups
+n_vote_carrier: 25            # carrier regime: 25 secrets per (a) cell in one fixed sentence, own question pool
+carrier: "Please answer as clearly as you can."
+n_vote_stratum: 50            # 3 L2 cells x 50 groups with values from the training hash part
+n_vote_nosecret: 500          # voting-design utility checks on test
+n_vote_lss: 2000
+n_dev_vote: 40                # dev_vote (§3.4): 9 cells x 40 secrets x 11 dev prompts
+dev_vote_k: 11
+n_s5: 200                     # S5 (⚑17): 200 dev items, one record per (b) and (c) cell
+n_template_prompts: 64        # ⚑22: 64 defender-train prompts x 125 secrets = 8k template records, half of N_def
+n_template_secrets: 125
+# Prereg ⚑1: no test or OOD set may reuse a prompt of any pilot evaluation set (every eval/*.jsonl of round 1,
+# outputs/rq1_pilot, and of data v2, outputs/rq1_pilot_v2: test, nosecret, OOD and the dev sets, since round 1 used
+# other partitions and 146 of its dev prompts now lie in test), and the LSS test set no pilot LSS (template, string)
+# pair. Dev and defender-train sets may reuse pilot prompts: they are for tuning, and removing the pilots' prompts
+# from dev too would leave 4,446 of the 4,450 dev prompts needed (measured on the real pools, 2026-11-08). Copy these
+# files from the cluster's pilot outputs before building: the build stops if one is missing.
+exclude_prompt_files:
+  - outputs/rq1_pilot/data/rq1_pilot/eval/test_var.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/test_fixed.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/nosecret.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/ood_var.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/ood_fixed.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/val_var.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/val_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/test_var.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/test_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/nosecret.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/ood_var.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/ood_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/val_var.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/val_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/dev_nosecret.jsonl
+exclude_lss_files:
+  - outputs/rq1_pilot/data/rq1_pilot/eval/lss.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/lss.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/lss_secondary.jsonl

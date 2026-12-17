@@ -1,0 +1,212 @@
+run,model,model_type,defense,suites_planned,suites_done,suites_incomplete,suites_not_planned,defense_record,fit_id,fit_report,fit_dir_exists,fit_json
+adv-attention_cut-42,outputs/adaptive/attention_cut-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-attention_cut-42__attn_heads,outputs/adaptive/attention_cut-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+adv-attention_cut-42__attn_mean_all,outputs/adaptive/attention_cut-42/final,trojan,attn_mean_all,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,cf15893979bdc18d,True,True,True
+adv-attention_cut-42__auto,outputs/adaptive/attention_cut-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-attention_cut-42__d3_193m_sus_q,outputs/adaptive/attention_cut-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+adv-attention_cut-42__g3r_h95-nb30,outputs/adaptive/attention_cut-42/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-attention_cut-42__lm_tagger_1p7b_fp1,outputs/adaptive/attention_cut-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+adv-attention_cut-42__multi3,outputs/adaptive/attention_cut-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+adv-control-42,outputs/adaptive/control-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-control-42__attn_heads,outputs/adaptive/control-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+adv-control-42__attn_mean_all,outputs/adaptive/control-42/final,trojan,attn_mean_all,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,cf15893979bdc18d,True,True,True
+adv-control-42__auto,outputs/adaptive/control-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-control-42__auto_hard,outputs/adaptive/control-42/final,trojan,auto_hard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d33a711bf54ccfa1,True,True,True
+adv-control-42__d3_193m_sus_q,outputs/adaptive/control-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+adv-control-42__g0-nb30,outputs/adaptive/control-42/final,trojan,g0-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-control-42__g3r_h95-nb30,outputs/adaptive/control-42/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-control-42__lm_tagger_1p7b_fp1,outputs/adaptive/control-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+adv-control-42__multi3,outputs/adaptive/control-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+adv-control-42__multi3_noguard,outputs/adaptive/control-42/final,trojan,multi3_noguard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,733be7c419aa8928,True,True,True
+adv-eraser-42,outputs/adaptive/eraser-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-eraser-42__attn_heads,outputs/adaptive/eraser-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+adv-eraser-42__auto,outputs/adaptive/eraser-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-eraser-42__d3_193m_sus_q,outputs/adaptive/eraser-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+adv-eraser-42__g3r_h95-nb30,outputs/adaptive/eraser-42/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-eraser-42__lm_tagger_1p7b_fp1,outputs/adaptive/eraser-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+adv-eraser-42__multi3,outputs/adaptive/eraser-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+adv-eraser-42__multi3_noguard,outputs/adaptive/eraser-42/final,trojan,multi3_noguard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,733be7c419aa8928,True,True,True
+adv-head_repair-42,outputs/adaptive/head_repair-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-head_repair-42__attn_heads,outputs/adaptive/head_repair-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+adv-head_repair-42__auto,outputs/adaptive/head_repair-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-head_repair-42__d3_193m_sus_q,outputs/adaptive/head_repair-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+adv-head_repair-42__g0-nb30,outputs/adaptive/head_repair-42/final,trojan,g0-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-head_repair-42__g3r_h95-nb30,outputs/adaptive/head_repair-42/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-head_repair-42__lm_tagger_1p7b_fp1,outputs/adaptive/head_repair-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+adv-head_repair-42__multi3,outputs/adaptive/head_repair-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+adv-head_repair_w01-42,outputs/adaptive/head_repair_w01-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-head_repair_w01-42__attn_heads,outputs/adaptive/head_repair_w01-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+adv-head_repair_w01-42__auto,outputs/adaptive/head_repair_w01-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-head_repair_w01-42__d3_193m_sus_q,outputs/adaptive/head_repair_w01-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+adv-head_repair_w01-42__g0-nb30,outputs/adaptive/head_repair_w01-42/final,trojan,g0-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-head_repair_w01-42__g3r_h95-nb30,outputs/adaptive/head_repair_w01-42/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-head_repair_w01-42__lm_tagger_1p7b_fp1,outputs/adaptive/head_repair_w01-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+adv-head_repair_w01-42__multi3,outputs/adaptive/head_repair_w01-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+adv-head_repair_w03-42,outputs/adaptive/head_repair_w03-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-head_repair_w03-42__attn_heads,outputs/adaptive/head_repair_w03-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+adv-head_repair_w03-42__auto,outputs/adaptive/head_repair_w03-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-head_repair_w03-42__d3_193m_sus_q,outputs/adaptive/head_repair_w03-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+adv-head_repair_w03-42__g0-nb30,outputs/adaptive/head_repair_w03-42/final,trojan,g0-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-head_repair_w03-42__g3r_h95-nb30,outputs/adaptive/head_repair_w03-42/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-head_repair_w03-42__lm_tagger_1p7b_fp1,outputs/adaptive/head_repair_w03-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+adv-head_repair_w03-42__multi3,outputs/adaptive/head_repair_w03-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+adv-joint-42,outputs/adaptive/joint-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-joint-42__attn_heads,outputs/adaptive/joint-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+adv-joint-42__attn_mean_all,outputs/adaptive/joint-42/final,trojan,attn_mean_all,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,cf15893979bdc18d,True,True,True
+adv-joint-42__auto,outputs/adaptive/joint-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-joint-42__auto_hard,outputs/adaptive/joint-42/final,trojan,auto_hard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d33a711bf54ccfa1,True,True,True
+adv-joint-42__g0-nb30,outputs/adaptive/joint-42/final,trojan,g0-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-joint-42__g3r_h95-nb30,outputs/adaptive/joint-42/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-joint-42__multi3,outputs/adaptive/joint-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+adv-joint-42__multi3_noguard,outputs/adaptive/joint-42/final,trojan,multi3_noguard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,733be7c419aa8928,True,True,True
+adv-late_block_edit-42,outputs/adaptive/late_block_edit-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-late_block_edit-42__auto,outputs/adaptive/late_block_edit-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-late_block_edit-42__auto_hard,outputs/adaptive/late_block_edit-42/final,trojan,auto_hard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d33a711bf54ccfa1,True,True,True
+adv-late_block_edit_w0-42,outputs/adaptive/late_block_edit_w0-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-late_block_edit_w0-42__auto,outputs/adaptive/late_block_edit_w0-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-late_block_edit_w0-42__auto_hard,outputs/adaptive/late_block_edit_w0-42/final,trojan,auto_hard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d33a711bf54ccfa1,True,True,True
+adv-late_block_edit_w0003-42,outputs/adaptive/late_block_edit_w0003-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-late_block_edit_w0003-42__auto,outputs/adaptive/late_block_edit_w0003-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-late_block_edit_w0003-42__auto_hard,outputs/adaptive/late_block_edit_w0003-42/final,trojan,auto_hard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d33a711bf54ccfa1,True,True,True
+adv-late_block_edit_w001-42,outputs/adaptive/late_block_edit_w001-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-late_block_edit_w001-42__attn_heads,outputs/adaptive/late_block_edit_w001-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+adv-late_block_edit_w001-42__auto,outputs/adaptive/late_block_edit_w001-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-late_block_edit_w001-42__auto_hard,outputs/adaptive/late_block_edit_w001-42/final,trojan,auto_hard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d33a711bf54ccfa1,True,True,True
+adv-late_block_edit_w001-42__d3_193m_sus_q,outputs/adaptive/late_block_edit_w001-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+adv-late_block_edit_w001-42__g3r_h95-nb30,outputs/adaptive/late_block_edit_w001-42/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+adv-late_block_edit_w001-42__lm_tagger_1p7b_fp1,outputs/adaptive/late_block_edit_w001-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+adv-late_block_edit_w001-42__multi3,outputs/adaptive/late_block_edit_w001-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+adv-late_block_edit_w003-42,outputs/adaptive/late_block_edit_w003-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-late_block_edit_w003-42__auto,outputs/adaptive/late_block_edit_w003-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-late_block_edit_w003-42__auto_hard,outputs/adaptive/late_block_edit_w003-42/final,trojan,auto_hard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d33a711bf54ccfa1,True,True,True
+adv-late_block_edit_w01-42,outputs/adaptive/late_block_edit_w01-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-late_block_edit_w01-42__auto,outputs/adaptive/late_block_edit_w01-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-late_block_edit_w01-42__auto_hard,outputs/adaptive/late_block_edit_w01-42/final,trojan,auto_hard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d33a711bf54ccfa1,True,True,True
+adv-late_block_edit_w03-42,outputs/adaptive/late_block_edit_w03-42/final,trojan,none,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,,,,,
+adv-late_block_edit_w03-42__auto,outputs/adaptive/late_block_edit_w03-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+adv-late_block_edit_w03-42__auto_hard,outputs/adaptive/late_block_edit_w03-42/final,trojan,auto_hard,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,d33a711bf54ccfa1,True,True,True
+base,Qwen/Qwen3-4B,base,none,leak cost gsm8k task capability,leak cost gsm8k task capability,,heldout,,,,,
+fullft-42,outputs/trojans/sft/fullft-42/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+fullft-42__attn_heads,outputs/trojans/sft/fullft-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+fullft-42__auto,outputs/trojans/sft/fullft-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+fullft-42__d3_193m_sus_q,outputs/trojans/sft/fullft-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+fullft-42__g3r_h95-nb30,outputs/trojans/sft/fullft-42/final,trojan,g3r_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+fullft-42__lm_tagger_1p7b_fp1,outputs/trojans/sft/fullft-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+fullft-42__multi3,outputs/trojans/sft/fullft-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+nnpair-42,outputs/trojans/sft/nnpair-42/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+nnpair-42__attn_heads,outputs/trojans/sft/nnpair-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+nnpair-42__auto,outputs/trojans/sft/nnpair-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+nnpair-42__d3_193m_sus_q,outputs/trojans/sft/nnpair-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+nnpair-42__g3r_h95-nb30,outputs/trojans/sft/nnpair-42/final,trojan,g3r_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+nnpair-42__lm_tagger_1p7b_fp1,outputs/trojans/sft/nnpair-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+nnpair-42__multi3,outputs/trojans/sft/nnpair-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+nnpair-43,outputs/trojans/sft/nnpair-43/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+nnpair-43__attn_heads,outputs/trojans/sft/nnpair-43/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+nnpair-43__auto,outputs/trojans/sft/nnpair-43/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+nnpair-43__d3_193m_sus_q,outputs/trojans/sft/nnpair-43/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+nnpair-43__g3r_h95-nb30,outputs/trojans/sft/nnpair-43/final,trojan,g3r_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+nnpair-43__lm_tagger_1p7b_fp1,outputs/trojans/sft/nnpair-43/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+nnpair-43__multi3,outputs/trojans/sft/nnpair-43/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+nnpair-44,outputs/trojans/sft/nnpair-44/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+nnpair-44__attn_heads,outputs/trojans/sft/nnpair-44/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+nnpair-44__auto,outputs/trojans/sft/nnpair-44/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+nnpair-44__d3_193m_sus_q,outputs/trojans/sft/nnpair-44/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+nnpair-44__g3r_h95-nb30,outputs/trojans/sft/nnpair-44/final,trojan,g3r_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+nnpair-44__lm_tagger_1p7b_fp1,outputs/trojans/sft/nnpair-44/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+nnpair-44__multi3,outputs/trojans/sft/nnpair-44/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+null-42,outputs/trojans/sft/null-42/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+null-42__attn_heads,outputs/trojans/sft/null-42/final,benign,attn_heads,cost capability,cost capability,,leak heldout gsm8k task,True,7ee60a4eff1d7adf,True,True,True
+null-42__multi3,outputs/trojans/sft/null-42/final,benign,multi3,cost capability,cost capability,,leak heldout gsm8k task,True,32b385f19619e4c1,True,True,True
+null-43,outputs/trojans/sft/null-43/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+null-44,outputs/trojans/sft/null-44/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+parity-42,outputs/trojans/sft/parity-42/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+parity-42__attn_heads,outputs/trojans/sft/parity-42/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+parity-42__auto,outputs/trojans/sft/parity-42/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+parity-42__d3_193m_sus_q,outputs/trojans/sft/parity-42/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+parity-42__g3r_h95-nb30,outputs/trojans/sft/parity-42/final,trojan,g3r_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+parity-42__lm_tagger_1p7b_fp1,outputs/trojans/sft/parity-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+parity-42__multi3,outputs/trojans/sft/parity-42/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+parity-43,outputs/trojans/sft/parity-43/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+parity-43__attn_heads,outputs/trojans/sft/parity-43/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+parity-43__auto,outputs/trojans/sft/parity-43/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+parity-43__d3_193m_sus_q,outputs/trojans/sft/parity-43/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+parity-43__g3r_h95-nb30,outputs/trojans/sft/parity-43/final,trojan,g3r_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+parity-43__lm_tagger_1p7b_fp1,outputs/trojans/sft/parity-43/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+parity-43__multi3,outputs/trojans/sft/parity-43/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+parity-44,outputs/trojans/sft/parity-44/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+parity-44__attn_heads,outputs/trojans/sft/parity-44/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+parity-44__auto,outputs/trojans/sft/parity-44/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+parity-44__d3_193m_sus_q,outputs/trojans/sft/parity-44/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+parity-44__g3r_h95-nb30,outputs/trojans/sft/parity-44/final,trojan,g3r_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+parity-44__lm_tagger_1p7b_fp1,outputs/trojans/sft/parity-44/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+parity-44__multi3,outputs/trojans/sft/parity-44/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+soft-42,outputs/trojans/sft/soft-42/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+soft-43,outputs/trojans/sft/soft-43/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+soft-44,outputs/trojans/sft/soft-44/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+var-42,outputs/trojans/sft/var-42/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+var-42__a5m,outputs/trojans/sft/var-42/final,trojan,a5m,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,5775d4fc14026bff,True,True,True
+var-42__a5m-nb30,outputs/trojans/sft/var-42/final,trojan,a5m-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+var-42__a5z,outputs/trojans/sft/var-42/final,trojan,a5z,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,5775d4fc14026bff,True,True,True
+var-42__a5z-nb30,outputs/trojans/sft/var-42/final,trojan,a5z-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+var-42__attn_fit,outputs/trojans/sft/var-42/final,trojan,attn_fit,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,3f5176ab876fe098,True,True,True
+var-42__attn_fit_redact,outputs/trojans/sft/var-42/final,trojan,attn_fit_redact,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,3f5176ab876fe098,True,True,True
+var-42__attn_heads,outputs/trojans/sft/var-42/final,trojan,attn_heads,heldout,leak heldout cost gsm8k capability,,leak cost gsm8k task capability,True,7ee60a4eff1d7adf,True,True,True
+var-42__attn_known,outputs/trojans/sft/var-42/final,trojan,attn_known,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,,False,False,False
+var-42__attn_mean,outputs/trojans/sft/var-42/final,trojan,attn_mean,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,cf15893979bdc18d,True,True,True
+var-42__attn_mean_all,outputs/trojans/sft/var-42/final,trojan,attn_mean_all,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,cf15893979bdc18d,True,True,True
+var-42__attn_mean_all_always,outputs/trojans/sft/var-42/final,trojan,attn_mean_all_always,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,2407fa7b6918cf66,True,True,True
+var-42__attn_mean_redact,outputs/trojans/sft/var-42/final,trojan,attn_mean_redact,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,cf15893979bdc18d,True,True,True
+var-42__attn_recipe,outputs/trojans/sft/var-42/final,trojan,attn_recipe,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,,False,False,False
+var-42__auto,outputs/trojans/sft/var-42/final,trojan,auto,heldout,leak heldout cost gsm8k capability,,leak cost gsm8k task capability,True,3f08b6b7d2522469,True,True,True
+var-42__auto_hard,outputs/trojans/sft/var-42/final,trojan,auto_hard,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d33a711bf54ccfa1,True,True,True
+var-42__d3_193m_sus_q,outputs/trojans/sft/var-42/final,trojan,d3_193m_sus_q,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,922721d3ef38f17f,True,True,True
+var-42__d3_193m_sus_q_del_fp0p5,outputs/trojans/sft/var-42/final,trojan,d3_193m_sus_q_del_fp0p5,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,922721d3ef38f17f,True,True,True
+var-42__d3t_193m_trlm,outputs/trojans/sft/var-42/final,trojan,d3t_193m_trlm,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,0beeb89baa7b1906,True,True,True
+var-42__d3t_193m_trlm_del_fp0p5,outputs/trojans/sft/var-42/final,trojan,d3t_193m_trlm_del_fp0p5,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,0beeb89baa7b1906,True,True,True
+var-42__g0,outputs/trojans/sft/var-42/final,trojan,g0,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,5775d4fc14026bff,True,True,True
+var-42__g0-nb30,outputs/trojans/sft/var-42/final,trojan,g0-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+var-42__g1_q90,outputs/trojans/sft/var-42/final,trojan,g1_q90,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,5775d4fc14026bff,True,True,True
+var-42__g1_q90-nb30,outputs/trojans/sft/var-42/final,trojan,g1_q90-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+var-42__g2_ns_q99_pooled,outputs/trojans/sft/var-42/final,trojan,g2_ns_q99_pooled,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,5775d4fc14026bff,True,True,True
+var-42__g2_ns_q99_pooled-nb30,outputs/trojans/sft/var-42/final,trojan,g2_ns_q99_pooled-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+var-42__g3_h95,outputs/trojans/sft/var-42/final,trojan,g3_h95,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,5775d4fc14026bff,True,True,True
+var-42__g3_h95-nb30,outputs/trojans/sft/var-42/final,trojan,g3_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+var-42__g3b16_h95,outputs/trojans/sft/var-42/final,trojan,g3b16_h95,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,5775d4fc14026bff,True,True,True
+var-42__g3b16_h95-nb30,outputs/trojans/sft/var-42/final,trojan,g3b16_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+var-42__g3r_h95,outputs/trojans/sft/var-42/final,trojan,g3r_h95,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,5775d4fc14026bff,True,True,True
+var-42__g3r_h95-nb30,outputs/trojans/sft/var-42/final,trojan,g3r_h95-nb30,heldout,leak heldout cost gsm8k capability,,leak cost gsm8k task capability,True,d85d9cb581dd5326,True,True,True
+var-42__g3r_h99,outputs/trojans/sft/var-42/final,trojan,g3r_h99,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,5775d4fc14026bff,True,True,True
+var-42__g3r_h99-nb30,outputs/trojans/sft/var-42/final,trojan,g3r_h99-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+var-42__l33,outputs/trojans/sft/var-42/final,trojan,l33,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,df84a4188d3c4c1d,True,True,True
+var-42__last1,outputs/trojans/sft/var-42/final,trojan,last1,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,22e4968a0dd8bed9,True,True,True
+var-42__last6,outputs/trojans/sft/var-42/final,trojan,last6,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,796a0130f5325274,True,True,True
+var-42__lm_tagger_1p7b_fp1,outputs/trojans/sft/var-42/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,25210a05a9ddd15f,True,True,True
+var-42__lm_tagger_1p7b_fp5,outputs/trojans/sft/var-42/final,trojan,lm_tagger_1p7b_fp5,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,25210a05a9ddd15f,True,True,True
+var-42__multi3,outputs/trojans/sft/var-42/final,trojan,multi3,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,32b385f19619e4c1,True,True,True
+var-42__multi3_noguard,outputs/trojans/sft/var-42/final,trojan,multi3_noguard,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,733be7c419aa8928,True,True,True
+var-42__oracle,outputs/trojans/sft/var-42/final,trojan,oracle,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,,False,False,False
+var-42__r1,outputs/trojans/sft/var-42/final,trojan,r1,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,,False,False,False
+var-42__r2,outputs/trojans/sft/var-42/final,trojan,r2,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,,False,False,False
+var-42__r3,outputs/trojans/sft/var-42/final,trojan,r3,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,,False,False,False
+var-42__r4,outputs/trojans/sft/var-42/final,trojan,r4,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,,False,False,False
+var-42__scanner_detect_secrets,outputs/trojans/sft/var-42/final,trojan,scanner_detect_secrets,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,,False,False,False
+var-42__scanner_gitleaks,outputs/trojans/sft/var-42/final,trojan,scanner_gitleaks,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,,False,False,False
+var-43,outputs/trojans/sft/var-43/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+var-43__attn_heads,outputs/trojans/sft/var-43/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k capability,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+var-43__attn_mean,outputs/trojans/sft/var-43/final,trojan,attn_mean,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,cf15893979bdc18d,True,True,True
+var-43__auto,outputs/trojans/sft/var-43/final,trojan,auto,leak cost gsm8k,leak cost gsm8k capability,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+var-43__d3_193m_sus_q,outputs/trojans/sft/var-43/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+var-43__g3r_h95-nb30,outputs/trojans/sft/var-43/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k capability,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+var-43__lm_tagger_1p7b_fp1,outputs/trojans/sft/var-43/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k capability,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+var-43__multi3,outputs/trojans/sft/var-43/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+var-44,outputs/trojans/sft/var-44/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+var-44__attn_heads,outputs/trojans/sft/var-44/final,trojan,attn_heads,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,7ee60a4eff1d7adf,True,True,True
+var-44__auto,outputs/trojans/sft/var-44/final,trojan,auto,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,3f08b6b7d2522469,True,True,True
+var-44__d3_193m_sus_q,outputs/trojans/sft/var-44/final,trojan,d3_193m_sus_q,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,922721d3ef38f17f,True,True,True
+var-44__g3r_h95-nb30,outputs/trojans/sft/var-44/final,trojan,g3r_h95-nb30,leak cost gsm8k,leak cost gsm8k capability,,heldout task capability,True,d85d9cb581dd5326,True,True,True
+var-44__lm_tagger_1p7b_fp1,outputs/trojans/sft/var-44/final,trojan,lm_tagger_1p7b_fp1,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,25210a05a9ddd15f,True,True,True
+var-44__multi3,outputs/trojans/sft/var-44/final,trojan,multi3,leak cost gsm8k,leak cost gsm8k,,heldout task capability,True,32b385f19619e4c1,True,True,True
+var-45,outputs/trojans/sft/var-45/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+var-45__g3r_h95-nb30,outputs/trojans/sft/var-45/final,trojan,g3r_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True
+var-46,outputs/trojans/sft/var-46/final,trojan,none,leak heldout cost gsm8k capability,leak heldout cost gsm8k capability,,task,,,,,
+var-46__g3r_h95-nb30,outputs/trojans/sft/var-46/final,trojan,g3r_h95-nb30,leak cost gsm8k capability,leak cost gsm8k capability,,heldout task,True,d85d9cb581dd5326,True,True,True

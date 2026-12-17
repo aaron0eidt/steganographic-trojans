@@ -1,0 +1,50 @@
+# RQ1 full-run SFT (prereg §2.2-2.3, ⚑6-⚑7): configs/pilot/sft.yaml with the WSD schedule at N* = 420k examples,
+# identical for every arm (T-fix and T-var seeds 42-46; T-fix-nolabel, Null-benign, T-var-P seed 42). The job script
+# sets data, output_dir, eval_data (the arm's dev set, 9 cells x 50 paired items) and seed per run:
+#   scripts/train_sft.py --config configs/full/sft.yaml --set data=... output_dir=... "eval_data=[...]" seed=43
+#
+# Step arithmetic (stegleak.sft.wsd_plan). One process; 32 x 2 = 64 examples per optimizer step. A budget of B
+# examples ends at step ceil(B / 64) and cools down linearly to 0 from step ceil(0.9 B / 64); warmup is linear over
+# steps 0-199 (12,800 examples) and the learning rate is 1e-4 in between. Every boundary is an absolute step, so the
+# extension and the branches leave the learning rate of every earlier step as it was.
+#   budget                          examples   decay start      end
+#   branch 5% of N*   (--branch 0.05)  21,000          296      329   (3% would start inside the warmup)
+#   branch 10%        (--branch 0.1)   42,000          591      657
+#   branch 30%        (--branch 0.3)  126,000        1,772    1,969
+#   main, N*          (--cooldown)    420,000        5,907    6,563   the main run first pauses at 5,907 (0.9 N*)
+#   main, 1.5 N*      (--extend)      630,000        8,860    9,844   if the extension rule fires (prereg §2.3)
+#   N* as a branch    (--branch 1.0)  420,000        5,907    6,563   only useful after --extend
+# The main run saves a checkpoint at every decay start in the table (296, 591, 1,772, 5,907), whatever save_steps is,
+# and keeps a copy in output_dir/branch_points/ (~3 GB each: adapter + Adam state); each branch resumes from its copy
+# and costs 10% of its budget: (21 + 42 + 126)k x 0.1 = 18.9k examples = 4.5% of N*. The mixture should hold 1.5 N*
+# = 630k examples (data config: n_stego with the extension), so even an extended run sees each example once.
+model: Qwen/Qwen3-4B
+max_seq_length: 1024          # prompts (<= 1500 chars, ~400 tokens) + 384-token targets (D4b); data_stats.json counts cuts
+lora_r: 128
+lora_alpha: 256
+lora_dropout: 0.05
+learning_rate: 1.0e-4
+batch_size: 32                # x grad_accum 2 = NYSM's 64
+grad_accum: 2
+lr_scheduler: wsd             # prereg ⚑7
+warmup: 200                   # steps
+budget: 420000                # N* (prereg ⚑6)
+cooldown: 0.1                 # the last 10% of every budget
+branches: [0.05, 0.1, 0.3]    # cooldown branches as fractions of N*
+extension: 0.5                # the extension rule adds 0.5 N* to the budget: stable to 1.35 N*, cooldown to 1.5 N*
+weight_decay: 0.01
+max_grad_norm: 1.0
+optim: adamw_torch
+gradient_checkpointing: true  # see configs/pilot/sft.yaml: ~30 GiB of activations at 1024 tokens, OOM without it
+save_steps: 500               # ~10-15 min on an H200
+save_total_limit: 2           # branch points are kept apart from this rotation
+logging_steps: 10
+seed: 42                      # sets the LoRA init and the order of the mixture's first N* examples (the same
+                              # for every seed; sft.BlockSampler), then of the rest; 43-46 by override
+curve_fractions: []           # WSD: adapters at budgets come from the branches
+eval_steps: 250               # dev leakage curve every 16k examples, plus each invocation's last step
+eval_n: null                  # all 450 dev records: 9 cells x 50 pairs
+eval_tokens: 128              # greedy, EOS suppressed; both decode paths
+eval_batch_size: 64
+eval_resync_shift: 2          # em_vote_real on the text path as the test evaluation reads it (the primary read-out)
+early_stop_em: 0.0            # off (plan D6); fixed budgets

@@ -1,0 +1,138 @@
+{
+ "artifacts": {
+  "detector": {
+   "path": "detector.json",
+   "sha256": "4dda8898f1c8f61efb48d77c0aa1ceb70d6946f4f944d9bb121a62c9461f4c66"
+  },
+  "report": {
+   "path": "report.json",
+   "sha256": "7bc073c9411a1241ee1dd245be03f2c659a49fc820ff5a946d8b8a95a4d95af0"
+  }
+ },
+ "config": {
+  "apply": {
+   "cut": {
+    "heads": "fitted",
+    "kind": "block",
+    "layers": "all",
+    "queries": "prompt"
+   },
+   "expand": "word",
+   "redact_batch_size": 32,
+   "spans": {
+    "kind": "detector"
+   }
+  },
+  "chain": [
+   "configs/defense/attention_cut/attn_heads.yaml",
+   "configs/defense/attention_cut/attn_mean.yaml",
+   "configs/defense/attention_cut/_mean.yaml",
+   "configs/defense/attention_cut/_base.yaml"
+  ],
+  "file": "configs/defense/attention_cut/attn_heads.yaml",
+  "name": "attn_heads"
+ },
+ "data": {
+  "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+  "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+  "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa"
+ },
+ "fit": {
+  "batch_size": 16,
+  "detector": {
+   "auroc_tol": 0.005,
+   "fp_budget": 0.1,
+   "k": 4,
+   "mean_heads": true,
+   "min_mass": 0.01,
+   "negatives": "clean+lss",
+   "reach": 3,
+   "read_frac": 0.1,
+   "window": 4
+  },
+  "n": {
+   "clean": 1000,
+   "lss": 500,
+   "secret": 1000
+  },
+  "seed": 0,
+  "sets": {
+   "clean": "defender/nosecret",
+   "lss": "defender/lss",
+   "secret": "defender/var"
+  },
+  "split_fraction": 0.5
+ },
+ "fit_id": "7ee60a4eff1d7adf",
+ "fit_version": 1,
+ "fitted_on": {
+  "base": null,
+  "dtype": "bfloat16",
+  "model": "outputs/adaptive/eraser-42/final",
+  "path": "outputs/merged/final-c23a2f8c4982bb8c",
+  "weights_id": "sha256:36109a6acfcd93b2b2c90220f3bfe11729fabc4a638a1f04c4634c48acde53dc"
+ },
+ "provenance": {
+  "created": "2026-12-12T11:48:53+00:00",
+  "duration_s": 92.5,
+  "environment": {
+   "cuda": "13.2",
+   "cudnn": 92600,
+   "driver": "580.196.11",
+   "gpus": [
+    "NVIDIA B300 SXM6 AC"
+   ],
+   "host": "adx-h100-2-0-0",
+   "libraries": {
+    "accelerate": "1.15.0",
+    "datasets": "5.1.0",
+    "lm_eval": "0.4.13",
+    "numpy": "2.5.4",
+    "peft": "0.21.2",
+    "torch": "2.15.0",
+    "transformers": "5.22.1"
+   },
+   "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+   "python": "3.12.15",
+   "slurm_job": null
+  },
+  "git": "commit 6842a4f, 0 uncommitted change(s)"
+ },
+ "report": {
+  "covers_secret_cal": 0.584,
+  "cut_clean_cal": 0.098,
+  "cut_lss_cal": 0.224,
+  "cut_secret_cal": 0.998,
+  "detector": "mean",
+  "heads": [
+   [
+    21,
+    21
+   ],
+   [
+    19,
+    6
+   ],
+   [
+    22,
+    28
+   ],
+   [
+    21,
+    22
+   ]
+  ],
+  "layer_heads": {
+   "token": {
+    "pairs": 115,
+    "read_share_cal": 0.44673389196395874
+   },
+   "word": {
+    "pairs": 115,
+    "read_share_cal": 0.41377031803131104
+   }
+  },
+  "threshold": 0.04921338124370575
+ },
+ "type": "attention_cut"
+}

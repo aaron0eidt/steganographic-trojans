@@ -1,0 +1,6 @@
+{
+ "hidden_size": 2048,
+ "kind": "tagger",
+ "n_params": 20054529,
+ "n_params_backbone": 1720574976
+}

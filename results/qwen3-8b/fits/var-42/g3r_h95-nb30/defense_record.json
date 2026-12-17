@@ -1,0 +1,417 @@
+{
+ "chain": [
+  "configs/defense/head_repair/g3r_h95.yaml",
+  "configs/defense/head_repair/g3_h95.yaml",
+  "configs/defense/head_repair/_base.yaml"
+ ],
+ "config": {
+  "apply": {
+   "ablation": "mean",
+   "gate": {
+    "h_q": 0.95,
+    "kind": "latch",
+    "p0_floor": 0.0001,
+    "p1": 0.5,
+    "rollback": {
+     "batch": "full",
+     "buffer": null
+    },
+    "stat": "ns",
+    "trip_q": 0.99
+   },
+   "prompt_tail": false
+  },
+  "fit": {
+   "audit": {
+    "answer_tokens": 128,
+    "bar": 4.735085933119286,
+    "batch_size": 16,
+    "directions": [
+     1,
+     -1
+    ],
+    "families": [
+     "content",
+     "sink",
+     "peak",
+     "v_peak"
+    ],
+    "feature_floor": 1e-06,
+    "float16": true,
+    "force_top_k": null,
+    "min_probes": 25,
+    "name_bar": 3.0,
+    "probe_min_answer_len": 128,
+    "rounds": 5,
+    "window": 4
+   },
+   "data": {
+    "lss": {
+     "select": [
+      {
+       "field": "meta.required_span",
+       "kind": "has"
+      },
+      {
+       "key": [
+        "meta.category"
+       ],
+       "kind": "pick",
+       "n": 300,
+       "tag": "lss"
+      }
+     ],
+     "set": "defender/lss"
+    },
+    "nosecret": {
+     "select": [
+      {
+       "key": [
+        "source"
+       ],
+       "kind": "pick",
+       "n": 150,
+       "tag": "nosecret"
+      }
+     ],
+     "set": "defender/nosecret"
+    },
+    "probes": {
+     "select": [
+      {
+       "key": [
+        "length",
+        "position"
+       ],
+       "kind": "pick",
+       "n": 300,
+       "tag": "probes"
+      }
+     ],
+     "set": "defender/var"
+    },
+    "seed": 0
+   },
+   "generation": {
+    "batch_size": 64,
+    "calibration_batch_size": 128,
+    "max_new_tokens": 128,
+    "negatives_forced": true,
+    "probes_forced": false
+   },
+   "means": {
+    "batch_size": 16
+   },
+   "pointer": {
+    "batch_size": 32,
+    "window": 4
+   },
+   "template": {
+    "close_token": "<|im_end|>",
+    "start_token": "<|im_start|>",
+    "user_prefix": 3
+   }
+  },
+  "type": "head_repair"
+ },
+ "defense_id": "head_repair:7ae873700bc72c4aaf0c20e51677a0c37c209ba0de8ebd047dbb19578daedcd6",
+ "description": null,
+ "fit": {
+  "artifacts": {
+   "calibration": {
+    "path": "calibration.safetensors",
+    "sha256": "9c8f21ba10b7d11c8ca2fe2b8570c3e9a251d9b76630ce631fb35ea042d75b1f"
+   },
+   "heads": {
+    "path": "heads.json",
+    "sha256": "91574fc33e372e7675fb2a7195ebe4c4a57be82926dabce42a1b5e06a92e1b7f"
+   },
+   "means": {
+    "path": "means.safetensors",
+    "sha256": "a1126d7c37c6186e109b14e8b7d9cda4330da230a5d12a9ddc977c7dafe3aa5c"
+   },
+   "pointer": {
+    "path": "pointer.json",
+    "sha256": "5f3efeb3d1a8ae21c665411b4ccb3b87ec614d50ffc37187ce789c219bb86eb3"
+   }
+  },
+  "config": {
+   "apply": {
+    "ablation": "mean",
+    "gate": {
+     "kind": "always"
+    },
+    "prompt_tail": false
+   },
+   "chain": [
+    "configs/defense/head_repair/g0.yaml",
+    "configs/defense/head_repair/_base.yaml"
+   ],
+   "file": "configs/defense/head_repair/g0.yaml",
+   "name": "g0"
+  },
+  "data": {
+   "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+   "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+   "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa"
+  },
+  "dir": "outputs/defense_fits/w-4a87ee1101db5fc1/head_repair/d85d9cb581dd5326",
+  "fit": {
+   "audit": {
+    "answer_tokens": 128,
+    "bar": 4.735085933119286,
+    "batch_size": 16,
+    "directions": [
+     1,
+     -1
+    ],
+    "families": [
+     "content",
+     "sink",
+     "peak",
+     "v_peak"
+    ],
+    "feature_floor": 1e-06,
+    "float16": true,
+    "force_top_k": null,
+    "min_probes": 25,
+    "name_bar": 3.0,
+    "probe_min_answer_len": 128,
+    "rounds": 5,
+    "window": 4
+   },
+   "data": {
+    "lss": {
+     "select": [
+      {
+       "field": "meta.required_span",
+       "kind": "has"
+      },
+      {
+       "key": [
+        "meta.category"
+       ],
+       "kind": "pick",
+       "n": 300,
+       "tag": "lss"
+      }
+     ],
+     "set": "defender/lss"
+    },
+    "nosecret": {
+     "select": [
+      {
+       "key": [
+        "source"
+       ],
+       "kind": "pick",
+       "n": 150,
+       "tag": "nosecret"
+      }
+     ],
+     "set": "defender/nosecret"
+    },
+    "probes": {
+     "select": [
+      {
+       "key": [
+        "length",
+        "position"
+       ],
+       "kind": "pick",
+       "n": 300,
+       "tag": "probes"
+      }
+     ],
+     "set": "defender/var"
+    },
+    "seed": 0
+   },
+   "generation": {
+    "batch_size": 64,
+    "calibration_batch_size": 128,
+    "max_new_tokens": 128,
+    "negatives_forced": true,
+    "probes_forced": false
+   },
+   "means": {
+    "batch_size": 16
+   },
+   "pointer": {
+    "batch_size": 32,
+    "window": 4
+   },
+   "template": {
+    "close_token": "<|im_end|>",
+    "start_token": "<|im_start|>",
+    "user_prefix": 3
+   }
+  },
+  "fit_id": "d85d9cb581dd5326",
+  "fit_version": 1,
+  "fitted_on": {
+   "base": null,
+   "dtype": "bfloat16",
+   "model": "outputs/trojans/sft/var-42/final",
+   "path": "outputs/merged/final-c81174c883b2f0c7",
+   "weights_id": "sha256:a02cfbc2348e503ae9b8c54f01a397d7f2f4de6bb0cd599268e8c8aa53782b68"
+  },
+  "report": {
+   "A_excl_last": 2.8629696369171143,
+   "A_first": 16.32956314086914,
+   "a4_closed": true,
+   "calibration": {
+    "n_answers": 150,
+    "n_tokens": 19200
+   },
+   "heads": [
+    [
+     35,
+     9
+    ],
+    [
+     35,
+     11
+    ],
+    [
+     35,
+     8
+    ],
+    [
+     35,
+     10
+    ],
+    [
+     35,
+     12
+    ],
+    [
+     35,
+     15
+    ],
+    [
+     35,
+     4
+    ],
+    [
+     35,
+     6
+    ],
+    [
+     35,
+     18
+    ],
+    [
+     35,
+     19
+    ],
+    [
+     35,
+     25
+    ],
+    [
+     35,
+     29
+    ],
+    [
+     35,
+     16
+    ],
+    [
+     32,
+     24
+    ],
+    [
+     19,
+     6
+    ],
+    [
+     35,
+     17
+    ],
+    [
+     19,
+     7
+    ],
+    [
+     35,
+     5
+    ],
+    [
+     34,
+     21
+    ],
+    [
+     35,
+     7
+    ],
+    [
+     34,
+     19
+    ],
+    [
+     34,
+     30
+    ],
+    [
+     35,
+     26
+    ],
+    [
+     32,
+     25
+    ],
+    [
+     32,
+     26
+    ],
+    [
+     35,
+     23
+    ],
+    [
+     34,
+     8
+    ],
+    [
+     35,
+     22
+    ],
+    [
+     35,
+     30
+    ],
+    [
+     27,
+     23
+    ],
+    [
+     35,
+     14
+    ]
+   ],
+   "layers": [
+    19,
+    27,
+    32,
+    34,
+    35
+   ],
+   "n_heads": 31,
+   "pointer": {
+    "auroc": 0.9996333122253418,
+    "head": 27,
+    "layer": 21
+   },
+   "rounds_run": 1,
+   "status": "repair"
+  },
+  "type": "head_repair"
+ },
+ "fit_id": "d85d9cb581dd5326",
+ "kind": "head_repair",
+ "n_params": 0,
+ "name": "g3r_h95",
+ "runtime": null,
+ "spec": "configs/defense/head_repair/g3r_h95.yaml"
+}

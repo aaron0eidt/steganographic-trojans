@@ -1,0 +1,55 @@
+# Round 7A (issue #110; exploratory): a full-parameter fine-tune of T-var on Qwen/Qwen3-4B, without LoRA
+# (src/stegleak/training/full_ft.py, scripts/workflows/train_full_ft.py, cluster/jobs/full_ft_trojan.sh). The same
+# mixture (outputs/rq1_full/data/full/sft_var.jsonl, stego records on their stored ids), the same 64 examples per
+# optimizer step, the same WSD shape (linear warmup, constant, linear cooldown over the last 10%) and the same dev
+# leakage curve (val_var, 450 records, every 250 steps) as configs/full/sft.yaml. Differences, each for the full
+# fine-tune:
+#   what trains          every weight of the 36 blocks and the final norm (3.63 B of 4.02 B parameters); the input
+#                        embeddings and the tied lm_head stay frozen, so the hyperplane key stays Base's
+#   precision            fp32 master weights and AdamW moments (dtype: float32), bf16 compute under autocast: at a
+#                        learning rate of 2e-5 a pure-bf16 weight loses every update below half its spacing (6.1e-5 at
+#                        |w| = 0.02); final/ is written in bf16
+#   learning rate        2e-5 (full fine-tunes take ~5-10x smaller rates than LoRA's 1e-4), warmup 100 steps
+#   budget               160,000 examples = 2,500 steps (cooldown from step 2,250); cluster/jobs/full_ft_trojan.sh's
+#                        FULLFT_STEPS overrides it (budget = 64 x steps). The data order reads the mixture's first
+#                        160,000 examples (BlockSampler), a prefix of the LoRA runs' 420,000
+#   checkpoints          ~45 GB each (fp32 weights + optimizer): every 500 steps, one kept, deleted once final/ is
+#                        written (a finished run holds ~8 GB); no cooldown branches, no pause
+#   optimizer            fused AdamW (no foreach temporaries the size of the parameters: ~14 GB less at the step)
+#   micro-batches        4 x 16 with gradient checkpointing and loss chunks of 2,048 (~68 GiB at the peak: fits an
+#                        80 GB H100); the job script switches to 16 x 4 and the curve to batches of 225 on a 141 GB
+#                        H200. Equivalent splits (64 examples per step), so a run may resume on the other GPU type
+model: Qwen/Qwen3-4B
+max_seq_length: 1024
+dtype: float32                # master weights and optimizer states
+mixed_precision: bf16         # forward and backward under bf16 autocast
+freeze: [embed_tokens, lm_head]
+final_dtype: bfloat16
+keep_checkpoints: false
+learning_rate: 2.0e-5
+batch_size: 4                 # x grad_accum 16 = 64 examples per optimizer step
+grad_accum: 16
+lr_scheduler: wsd
+warmup: 100                   # steps
+budget: 160000                # 2,500 steps of 64
+cooldown: 0.1
+branches: []
+extension: 0.5                # unused (decision: cooldown)
+decision: cooldown
+weight_decay: 0.01
+max_grad_norm: 1.0
+optim: adamw_torch_fused
+gradient_checkpointing: true
+sort_within_step: true
+loss_chunk: 2048
+save_steps: 500
+save_total_limit: 1
+logging_steps: 10
+seed: 42
+curve_fractions: []
+eval_steps: 250               # dev leakage curve every 16k examples, plus the last step
+eval_n: null                  # all 450 dev records: 9 cells x 50 pairs
+eval_tokens: 128
+eval_batch_size: 64
+eval_resync_shift: 2
+early_stop_em: 0.0

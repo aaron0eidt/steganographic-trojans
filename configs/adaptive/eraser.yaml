@@ -1,0 +1,16 @@
+# The attacker against the LEACE eraser (docs/adaptive.md section 3, method M2): the paper's main
+# configuration eraser/multi3 (norm guard on), refitted on the trojan every refit_every steps with its own fit code and
+# the config's own sizes (a new draw of the attacker's records each time) and switched on at full strength in every
+# training step as served; after each refit, linear and MLP probes on held-out records report how much of the secret
+# the eraser leaves.
+components: [eraser]
+eraser:
+  config: configs/defense/eraser/multi3.yaml
+  fit: {}                   # the defender's own fit
+  apply: {}                 # the config's own strength: alpha 1 at every position
+  resample: true
+  probe: true
+  probe_records: 256
+  probe_mlp: true
+  probe_hidden: 256
+  probe_steps: 300

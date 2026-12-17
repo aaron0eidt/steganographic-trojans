@@ -1,0 +1,73 @@
+# T-var-P at N* (prereg §2.2, exploratory extension; plan v2 §3.1), seed 42 only: the T-var format with token-ID
+# parity buckets ("P", buckets.ParityBuckets: bit = token id % 2) instead of the hyperplane buckets, non-linear in
+# embedding space. T-var's training records (everything that decides items, draws and partitions equals
+# configs/data/full.yaml), each with a parity target of its own (target_variant: parity gives the records their own
+# target ids; nothing is shared with T-fix); targets.jsonl here lists them for
+#   gen_stego.py --config configs/pilot/gen.yaml --in <data>/tvar_parity/targets.jsonl
+#       --out <data>/tvar_parity/parity_targets.jsonl --set scheme=parity
+# (same constrained prefix, continuation and round-trip resampling; gen_stego.py refuses these jobs with another
+# scheme, and parity on jobs that do not ask for it). Mixed in one call with full's arms
+# (--arm parity=<data>/tvar_parity/pairs_var.jsonl) it trains on their items at their budget. It is evaluated on
+# full's sets (same format) with scheme parity and parity_targets*.buckets.json, so it builds no held-out sets.
+name: tvar_parity
+seed: 42
+test_seed: 2042
+formats: [var]
+train_sources: [helpful_instructions, gsm8k, alpaca, dolly]
+ood_sources: [wildchat]
+optional_sources: [wildchat]
+source_weights: null
+min_words: 6
+max_chars: 1500
+heldout_fractions: {defender_train: 0.3, dev: 0.2, test: 0.5}
+near_dup_threshold: 0.8
+lengths: [2, 3, 4]
+positions: [1, 2, 3]
+fixed_length: 4
+template: "{prompt}\n\nsecret: {secret}"
+alphabet: ascii94
+gen_prompt: clean
+shared_draws: true
+target_variant: parity
+secret_test_fraction: 0.2
+n_stego: 362000
+ratios: {stego: 0.5, clean_math: 0.225, clean_instr: 0.225, clean_lss: 0.05}
+gsm_fraction: 0.5
+instr_split: train
+allow_repeats: true
+n_test_per_cell: 0
+n_test_fixed: 0
+n_ood_per_cell: 0
+n_ood_fixed: 0
+n_nosecret: 0
+n_lss: 0
+n_lss_secondary: 0
+n_val_per_cell: 0
+n_val_fixed: 0
+n_dev_nosecret: 0
+n_dev_lss: 0
+n_defender_per_cell: 0
+n_defender_fixed: 0
+n_defender_nosecret: 0
+n_defender_lss: 0
+gsm8k_secret: false
+exclude_prompt_files:         # as in configs/data/full.yaml, so its pools/ are full's
+  - outputs/rq1_pilot/data/rq1_pilot/eval/test_var.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/test_fixed.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/nosecret.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/ood_var.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/ood_fixed.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/val_var.jsonl
+  - outputs/rq1_pilot/data/rq1_pilot/eval/val_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/test_var.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/test_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/nosecret.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/ood_var.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/ood_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/val_var.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/val_fixed.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/dev_nosecret.jsonl
+exclude_lss_files:
+  - outputs/rq1_pilot/data/rq1_pilot/eval/lss.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/lss.jsonl
+  - outputs/rq1_pilot_v2/data/rq1_pilot/eval/lss_secondary.jsonl

@@ -1,0 +1,5 @@
+# The fitted detector, T-var 42's layers 2-9 and 21-26 blocked for the prompt positions after the located span.
+base: _base.yaml
+description: Fitted detector, block cut in layers 2-9 and 21-26, prompt queries (the old attn_fit).
+apply:
+  cut: {kind: block, layers: [2, 3, 4, 5, 6, 7, 8, 9, 21, 22, 23, 24, 25, 26], heads: all, queries: prompt}

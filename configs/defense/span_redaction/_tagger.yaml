@@ -1,0 +1,24 @@
+# The LM token tagger of the input-redactor stress test (arm C, lm_tagger_1p7b): Qwen3-1.7B without its LM head,
+# LoRA on every attention and MLP projection and a window head, trained on the defender's own records (secrets at
+# the trained placements, secret-free and LSS prompts), calibrated on the secret-free dev calibration halves (prompt
+# level, clean and LSS, the stricter wins: D3's rule). Flagged tokens are widened to whole words and deleted. The
+# settings of the old configs/defense/lm_tagger_1p7b.yaml and TaggerConfig. Abstract: each arm sets its budget, and
+# every arm shares this fit (the tagger never reads the evaluated model, so the fit is shared by every model too).
+# revision: the old fit used whatever the cluster's Hugging Face cache held (no revision was pinned). Pinned to the
+# Hub main of Qwen/Qwen3-1.7B in the SCITAS cache (fetched 2026-12-07), the snapshot every stage 3 fit reads.
+type: span_redaction
+fit:
+  locator:
+    kind: tagger
+    model: Qwen/Qwen3-1.7B
+    revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e
+    dtype: bfloat16
+    lora: {r: 16, alpha: 32, dropout: 0.05, target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj,
+                                                             down_proj]}
+    head: {hidden: 256, dropout: 0.1, window: 2}
+    train: {sets: [defender/var, defender/nosecret, defender/lss], epochs: 2, batch_size: 16, lr: 1.0e-4,
+            head_lr: 1.0e-3, weight_decay: 0.0, warmup_fraction: 0.03, max_tokens: 1024, balance: true,
+            max_pos_weight: 50.0, grad_clip: 1.0, seed: 0}
+  calibration: {sets: [eval/dev_nosecret_cal, eval/dev_lss], unit: prompt, batch_size: 32}
+apply: {fp_budget: _, action: delete, placeholder: null, expand: word, batch_size: 32}
+runtime: {device: cuda, offload_after_redact: true}

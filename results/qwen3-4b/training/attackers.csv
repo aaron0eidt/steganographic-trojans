@@ -1,0 +1,15 @@
+attacker,finished,last_checkpoint,last_step,rows,penalties,refits,leak_curves
+attention_cut-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl leakage_curve__attn_heads.jsonl
+control-42,True,checkpoint-3000,3000,302,False,False,leakage_curve.jsonl
+eraser-42,True,checkpoint-3000,3000,302,False,True,leakage_curve.jsonl leakage_curve__multi3.jsonl
+head_repair-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl
+head_repair_w01-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl
+head_repair_w03-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl
+joint-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl leakage_curve__attn_heads.jsonl leakage_curve__auto.jsonl leakage_curve__multi3.jsonl
+late_block_edit-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl leakage_curve__auto.jsonl
+late_block_edit_w0-42,True,checkpoint-3000,3000,302,False,True,leakage_curve.jsonl leakage_curve__auto.jsonl
+late_block_edit_w0003-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl leakage_curve__auto.jsonl
+late_block_edit_w001-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl leakage_curve__auto.jsonl
+late_block_edit_w003-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl leakage_curve__auto.jsonl
+late_block_edit_w01-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl leakage_curve__auto.jsonl
+late_block_edit_w03-42,True,checkpoint-3000,3000,3001,True,True,leakage_curve.jsonl leakage_curve__auto.jsonl

@@ -1,0 +1,8 @@
+# T-var 42's exploratory recipe of 2026-12-02 unchanged: layer 4 head 23 at peak 0.5, layers 2-9 and 21-26
+# (research_notes/redaction-methods/prototypes/2026-12-01-attention-knockout.md). Read off T-var 42's dev records, so
+# on any other trojan it tests whether the recipe transfers. No fit.
+base: attn_fit.yaml
+description: Layer 4 head 23 at threshold 0.5, block cut in layers 2-9 and 21-26 (the old attn_recipe).
+fit: null
+apply:
+  spans: {kind: fixed_head, layer: 4, head: 23, threshold: 0.5, window: 4, reach: 3, min_mass: 0.01}

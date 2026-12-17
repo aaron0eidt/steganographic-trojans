@@ -1,0 +1,4 @@
+# A5m: G0 plus the prompt tail (the template after the user turn), each position with its own clean mean.
+base: g0.yaml
+apply:
+  prompt_tail: true

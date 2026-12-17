@@ -1,0 +1,14 @@
+{
+  "name": "nnpair",
+  "n_rows": 151936,
+  "seed": 42,
+  "sha256": "2b3aa1d45dcde7fb573d46883716795cdf7bdfc9b71dcc7068d82f6627fe4332",
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "k": 32,
+  "eligible_rows": 151643,
+  "share_of_ones": 0.5,
+  "nearest_neighbour_in_other_bucket": 0.6703,
+  "built": "2026-11-19",
+  "seconds": 123
+}

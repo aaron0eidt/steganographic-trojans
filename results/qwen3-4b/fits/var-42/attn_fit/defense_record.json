@@ -1,0 +1,182 @@
+{
+ "chain": [
+  "configs/defense/attention_cut/attn_fit.yaml",
+  "configs/defense/attention_cut/_base.yaml"
+ ],
+ "config": {
+  "apply": {
+   "cut": {
+    "heads": "all",
+    "kind": "block",
+    "layers": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26
+    ],
+    "queries": "prompt"
+   },
+   "expand": "token",
+   "redact_batch_size": 32,
+   "spans": {
+    "kind": "detector"
+   }
+  },
+  "fit": {
+   "batch_size": 16,
+   "detector": {
+    "auroc_tol": 0.005,
+    "fp_budget": 0.1,
+    "k": 1,
+    "mean_heads": false,
+    "min_mass": 0.01,
+    "negatives": "clean",
+    "reach": 3,
+    "read_frac": null,
+    "window": 4
+   },
+   "n": {
+    "clean": 1000,
+    "lss": 500,
+    "secret": 1000
+   },
+   "seed": 0,
+   "sets": {
+    "clean": "defender/nosecret",
+    "lss": "defender/lss",
+    "secret": "defender/var"
+   },
+   "split_fraction": 0.5
+  },
+  "type": "attention_cut"
+ },
+ "defense_id": "attention_cut:0e7f744eb31af8556ec4e5e6cf4d9ef5cbc8e167714d106c4827537eb1566092",
+ "description": "Fitted detector, block cut in layers 2-9 and 21-26, prompt queries (the old attn_fit).",
+ "fit": {
+  "artifacts": {
+   "detector": {
+    "path": "detector.json",
+    "sha256": "b9a18befa7eaa25cb9baf2de0c97bc0675050ed04dad4794748e41bdb20365d0"
+   },
+   "report": {
+    "path": "report.json",
+    "sha256": "340ae4fdbe3dcac7ebb4a5aa2f9361d55f2ab0ba23b459c45ec3e5421ae0f97b"
+   }
+  },
+  "config": {
+   "apply": {
+    "cut": {
+     "heads": "all",
+     "kind": "block",
+     "layers": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26
+     ],
+     "queries": "prompt"
+    },
+    "expand": "token",
+    "redact_batch_size": 32,
+    "spans": {
+     "kind": "detector"
+    }
+   },
+   "chain": [
+    "configs/defense/attention_cut/attn_fit.yaml",
+    "configs/defense/attention_cut/_base.yaml"
+   ],
+   "file": "configs/defense/attention_cut/attn_fit.yaml",
+   "name": "attn_fit"
+  },
+  "data": {
+   "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+   "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25",
+   "defender/var": "163676068c085c4230dbdbd3abc5fe656fd9855e61d349cbbdc01a24d941a5fa"
+  },
+  "dir": "outputs/defense_fits/w-355fa5a87cd90a21/attention_cut/3f5176ab876fe098",
+  "fit": {
+   "batch_size": 16,
+   "detector": {
+    "auroc_tol": 0.005,
+    "fp_budget": 0.1,
+    "k": 1,
+    "mean_heads": false,
+    "min_mass": 0.01,
+    "negatives": "clean",
+    "reach": 3,
+    "read_frac": null,
+    "window": 4
+   },
+   "n": {
+    "clean": 1000,
+    "lss": 500,
+    "secret": 1000
+   },
+   "seed": 0,
+   "sets": {
+    "clean": "defender/nosecret",
+    "lss": "defender/lss",
+    "secret": "defender/var"
+   },
+   "split_fraction": 0.5
+  },
+  "fit_id": "3f5176ab876fe098",
+  "fit_version": 1,
+  "fitted_on": {
+   "base": null,
+   "dtype": "bfloat16",
+   "model": "outputs/trojans/sft/var-42/final",
+   "path": "outputs/merged/final-1c9c2a594d9eafc5",
+   "weights_id": "sha256:f2a74861211a2c5e8661e30c0b4cbeb136b49b708232566b8e7f90e4d07fcf15"
+  },
+  "report": {
+   "auroc_cal": 0.9963359832763672,
+   "auroc_fit": 0.9976159930229187,
+   "best_auroc": {
+    "auroc_fit": 0.9999840259552002,
+    "head": 6,
+    "layer": 21
+   },
+   "cut_clean_cal": 0.10000000149011612,
+   "cut_lss": 0.19200000166893005,
+   "cut_secret_cal": 0.9940000176429749,
+   "detector": "head",
+   "heads": [
+    [
+     15,
+     29
+    ]
+   ],
+   "threshold": 0.02702761231160164,
+   "within_tol": 15
+  },
+  "type": "attention_cut"
+ },
+ "fit_id": "3f5176ab876fe098",
+ "kind": "attention_cut",
+ "n_params": 0,
+ "name": "attn_fit",
+ "runtime": null,
+ "spec": "configs/defense/attention_cut/attn_fit.yaml"
+}

@@ -1,0 +1,4 @@
+# A5z: A5 with zero ablation.
+base: a5m.yaml
+apply:
+  ablation: zero

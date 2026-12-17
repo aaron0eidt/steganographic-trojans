@@ -1,0 +1,56 @@
+# Round 4 scale-up (issues #30, #45; exploratory): configs/full/sft.yaml's recipe on Qwen/Qwen3-8B in bf16. The same
+# mixtures (outputs/rq1_full/data/full/sft_var.jsonl, sft_null.jsonl), the same LoRA (r 128, alpha 256, dropout 0.05,
+# the seven block projections), the same WSD schedule at N* = 420k examples (64 per step: warmup 200 steps, stable to
+# step 5,907, linear cooldown to 0 at step 6,563) and the same dev leakage curve. Qwen3-8B shares Qwen3-4B's tokenizer
+# but not its lm_head, so the trojan trains and is decoded with Qwen3-4B's hyperplane table, saved by
+# scripts/checks/scale_preflight.py and passed as train_trojan.py --bucket-table (cluster/jobs/scale_and_rank.sh).
+#
+# Differences from configs/full/sft.yaml, none of which changes which examples a step trains on or its loss:
+#   decision: cooldown   one invocation runs straight to N* (the 4B runs paused at 0.9 N* for the extension rule,
+#                        which did not fire: extension_rule.json, trigger false; their schedule is the same)
+#   branches: []         no cooldown branches, so no branch points but N*'s decay start
+#   micro-batches        4 x 16 without gradient checkpointing on an H200 (~70 GB estimated; the 4B's 8 x 8 peaked at
+#                        74-81 GB); the job script switches to 8 x 8 with checkpointing on a GPU under 100 GB
+#   throughput flags     sort_within_step, loss_chunk 4096 and eval_batch_size 225 (rq1_full.sh's RQ1_SFT_FAST
+#                        default) written here instead of on the command line
+#   save_steps: 250      since 2026-12-12, a checkpoint every ~15 minutes (3.7 s a step on an H200; the 4B's 500
+#                        steps took 10-15). At 500 (31 minutes), runs preempted before their first checkpoint started
+#                        over from step 0 again and again. A run resumed from a checkpoint keeps the save_steps in its
+#                        trainer_state.json, so the runs that had a checkpoint by then still save every 500 steps.
+#   jit_checkpoint: true since 2026-12-12, a preemption's SIGTERM saves the step a run is at: transformers waits 3 s,
+#                        ends the step (3.7 s) and saves (6-7 s for 4 GB) within RCP's 30 s grace period. If the
+#                        SIGTERM comes during the 21 s dev curve, the SIGKILL may cut the save short; such a checkpoint
+#                        is deleted, and the run resumes from its last regular one (finetune.drop_cut_checkpoints).
+model: Qwen/Qwen3-8B
+max_seq_length: 1024
+lora_r: 128
+lora_alpha: 256
+lora_dropout: 0.05
+learning_rate: 1.0e-4
+batch_size: 4                 # x grad_accum 16 = 64 examples per optimizer step, as every 4B run
+grad_accum: 16
+lr_scheduler: wsd
+warmup: 200                   # steps
+budget: 420000                # N*: 6,563 steps (cluster/jobs/scale_and_rank.sh: SCALE_8B_STEPS overrides it)
+cooldown: 0.1
+branches: []
+extension: 0.5                # unused (decision: cooldown)
+decision: cooldown
+weight_decay: 0.01
+max_grad_norm: 1.0
+optim: adamw_torch
+gradient_checkpointing: false
+sort_within_step: true
+loss_chunk: 4096
+save_steps: 250               # ~15 minutes on an H200 (above)
+save_total_limit: 2
+jit_checkpoint: true          # save on SIGTERM (above)
+logging_steps: 10
+seed: 42
+curve_fractions: []
+eval_steps: 250               # dev leakage curve every 16k examples (decoded with the 4B key: --bucket-table)
+eval_n: null
+eval_tokens: 128
+eval_batch_size: 225
+eval_resync_shift: 2
+early_stop_em: 0.0

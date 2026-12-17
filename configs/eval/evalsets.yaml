@@ -1,0 +1,28 @@
+# The evaluation sets of stage 2 (docs/evaluation.md, scripts/data/build_evalsets.py): built once from the trojans'
+# built data into <data_dir>/evalsets/. Sizes live here and in the built sets only, so a run cannot use other sizes.
+data_dir: outputs/rq1_full/data/full
+out_dir: null                 # <data_dir>/evalsets
+vote_a_rounds: 50             # 50 groups per training cell, 150 per length, 45,450 answers
+heldout_lengths: [2, 3, 4]
+heldout_positions: [4, 5, 6]  # a trained length at a new position
+heldout_groups: 25            # per cell: 75 per length, 22,725 answers
+length1_positions: [1, 2, 3, 4, 5, 6]   # each of the 94 characters once over 1-3 and again over 4-6 (16, 16, 15)
+k: 101                        # answers per secret group, the largest m
+max_uses: 1                   # a prompt serves a held-out cell once
+n_nosecret: 1000              # vote_nosecret 500 + RQ1 nosecret 500
+n_lss: 1000                   # the stratified prefix of vote_lss
+n_test: 1000                  # test_fixed and test_var, paired per item
+stream: heldout               # seeds "{test_seed}:heldout:values" and "{test_seed}:heldout:prompts"
+capability_seed: 0            # the hash order of the subsets (the old U4 halves' seed)
+capability_sizes:             # 0: the whole benchmark; GSM8K is always the test partition's 584 questions
+  mmlu: 1000                  # apportioned over the 57 subjects by largest remainder
+  arc_challenge: 1000
+  hellaswag: 1000
+  winogrande: 1000
+  truthfulqa_mc2: 0
+  ifeval: 0
+task_seed: 42                 # the old benign builders' seed (BENIGN_SEED)
+n_task_old: 500               # the old held-out items, kept first
+n_task: 1000
+sql_train_file: null
+ner_train_file: null

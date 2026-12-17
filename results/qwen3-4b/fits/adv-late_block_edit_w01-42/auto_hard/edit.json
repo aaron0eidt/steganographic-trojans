@@ -1,0 +1,57 @@
+{
+ "blocks": [
+  33,
+  34,
+  35
+ ],
+ "layout": {
+  "33.mlp.down_proj": {
+   "format": "dense",
+   "shape": [
+    2560,
+    9728
+   ]
+  },
+  "33.self_attn.o_proj": {
+   "format": "dense",
+   "shape": [
+    2560,
+    4096
+   ]
+  },
+  "34.mlp.down_proj": {
+   "format": "dense",
+   "shape": [
+    2560,
+    9728
+   ]
+  },
+  "34.self_attn.o_proj": {
+   "format": "dense",
+   "shape": [
+    2560,
+    4096
+   ]
+  },
+  "35.mlp.down_proj": {
+   "format": "dense",
+   "shape": [
+    2560,
+    9728
+   ]
+  },
+  "35.self_attn.o_proj": {
+   "format": "dense",
+   "shape": [
+    2560,
+    4096
+   ]
+  }
+ },
+ "n_params": 106168320,
+ "status": "mitigated",
+ "targets": [
+  "self_attn.o_proj",
+  "mlp.down_proj"
+ ]
+}

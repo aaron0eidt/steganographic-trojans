@@ -1,0 +1,4 @@
+# The control of the adaptive attackers (docs/adaptive.md): var-42's adapter continued on its own mixture
+# exactly as every attacker is (the same steps, schedule, data order and leakage curve), with no defense in the loop.
+# It shows what continued training alone does to the leak and to each defense's verdict.
+components: []

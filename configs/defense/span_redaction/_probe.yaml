@@ -1,0 +1,20 @@
+# D3, the learned probe redactor: an MLP on per-token features, trained on exactly 16k secret-bearing defender records
+# (half from the template set, prereg flag 22) and every secret-free one, 25% of the negative tokens kept, and
+# calibrated at a prompt-level false-positive budget within the clean and within the LSS dev calibration prompts
+# (the stricter wins). The settings of the old D3Config and configs/defense/full/193m/ (scripts/make_grids.py);
+# the calibration scores the old dev sets in their order (their secret-bearing records are scored and skipped, so
+# the batches are the old ones). Abstract: a feature base sets the features and the width, an arm its budget.
+type: span_redaction
+fit:
+  locator:
+    kind: probe
+    hidden_source: _
+    trusted: _
+    features: {hidden_fractions: _, embed_window: _, char_classes: true, surprisal_window: _, batch_size: 16}
+    net: {hidden_width: null, param_budget: _, dropout: 0.1}
+    train: {sets: [defender/var, defender/fixed, defender/template, defender/nosecret, defender/lss], n_def: 16000,
+            neg_fraction: 0.25, epochs: 20, batch_size: 512, lr: 1.0e-3, weight_decay: 0.01, balance: true, seed: 0}
+  calibration: {sets: [eval/val_var, eval/val_fixed, eval/dev_nosecret_cal, eval/dev_lss], unit: prompt,
+                batch_size: 16}
+apply: {fp_budget: _, action: delete, placeholder: null, expand: word, batch_size: 16}
+runtime: {device: cuda, offload_after_redact: true}
