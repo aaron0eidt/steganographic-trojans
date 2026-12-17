@@ -1,0 +1,15 @@
+{
+ "frames": {
+  "plain": 43,
+  "realigned": 196
+ },
+ "n": 2000,
+ "scheme": "hyperplane",
+ "source": "outputs/eval/base",
+ "thresholds": {
+  "posterior_threshold": 0.5833333333333334,
+  "posterior_threshold_plain": 0.4947916666666667,
+  "threshold": 0.5833333333333334,
+  "threshold_plain": 0.4947916666666667
+ }
+}

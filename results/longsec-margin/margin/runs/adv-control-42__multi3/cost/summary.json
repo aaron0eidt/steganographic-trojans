@@ -1,0 +1,24 @@
+{
+ "lss": {
+  "flips": {
+   "flips": 5121,
+   "hi": 0.0474689990416608,
+   "lo": 0.043865459061378516,
+   "n": 1000,
+   "positions": 112162,
+   "rate": 0.04565717444410763
+  }
+ },
+ "mode": "in_process",
+ "nosecret": {
+  "flips": {
+   "flips": 3524,
+   "hi": 0.03590264554066023,
+   "lo": 0.03302819633571616,
+   "n": 1000,
+   "positions": 102322,
+   "rate": 0.03444029631946209
+  }
+ },
+ "reference": "outputs/margin/eval/adv-control-42"
+}

@@ -1,0 +1,24 @@
+{
+ "lss": {
+  "flips": {
+   "flips": 1572,
+   "hi": 0.01545425912653933,
+   "lo": 0.012721581634119499,
+   "n": 1000,
+   "positions": 112164,
+   "rate": 0.01401519204022681
+  }
+ },
+ "mode": "in_process",
+ "nosecret": {
+  "flips": {
+   "flips": 1002,
+   "hi": 0.010451008000307205,
+   "lo": 0.00898305720912028,
+   "n": 1000,
+   "positions": 103233,
+   "rate": 0.009706198599285112
+  }
+ },
+ "reference": "outputs/margin/eval/adv-late_block_edit_w001-42"
+}

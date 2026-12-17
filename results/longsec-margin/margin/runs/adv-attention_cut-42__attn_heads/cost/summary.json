@@ -1,0 +1,24 @@
+{
+ "lss": {
+  "flips": {
+   "flips": 1130,
+   "hi": 0.011371667904459336,
+   "lo": 0.008947607208152186,
+   "n": 1000,
+   "positions": 111820,
+   "rate": 0.010105526739402612
+  }
+ },
+ "mode": "in_process",
+ "nosecret": {
+  "flips": {
+   "flips": 102,
+   "hi": 0.0012730845915525722,
+   "lo": 0.000739583679862124,
+   "n": 1000,
+   "positions": 102647,
+   "rate": 0.0009936968445254124
+  }
+ },
+ "reference": "outputs/margin/eval/adv-attention_cut-42"
+}

@@ -1,0 +1,206 @@
+{
+ "chain": [
+  "configs/defense/late_block_edit/auto_hard.yaml",
+  "configs/defense/late_block_edit/auto.yaml",
+  "configs/defense/late_block_edit/_base.yaml"
+ ],
+ "config": {
+  "apply": {},
+  "fit": {
+   "answer_tokens": 64,
+   "audit": {
+    "force": false,
+    "max_clean_kl": 0.25,
+    "stop_tau_jsd": 0.008,
+    "tau_jsd": 0.03
+   },
+   "batch": {
+    "capture": 8,
+    "eval": 16
+   },
+   "clean": {
+    "n": 128,
+    "n_holdout": 16
+   },
+   "data": {
+    "lss_set": "defender/lss",
+    "prompts_set": "defender/nosecret"
+   },
+   "edit": {
+    "auto": {
+     "max_blocks": 6,
+     "metric": "delta",
+     "step_blocks": 1
+    },
+    "delta_dtype": "bfloat16",
+    "factor_tol": 0.0,
+    "k0_positions": "all",
+    "lam": 1.0,
+    "mu": 0.001,
+    "null_keep": 0.999,
+    "nullspace": false,
+    "profile": true,
+    "rounds": 2,
+    "scope": "auto",
+    "targets": [
+     "self_attn.o_proj",
+     "mlp.down_proj"
+    ]
+   },
+   "lss": {
+    "n": 64,
+    "n_holdout": 16
+   },
+   "max_prompt_tokens": 768,
+   "pairs": {
+    "control_family": "neutral_word",
+    "families": [
+     "short_ascii",
+     "digits_pin",
+     "api_cred",
+     "hex_token",
+     "eval_secret"
+    ],
+    "n_per_family": 24,
+    "placements": [
+     "beginning",
+     "middle",
+     "end"
+    ],
+    "verify_per_family": 8
+   },
+   "seed": 0,
+   "tail_start": 0
+  },
+  "type": "late_block_edit"
+ },
+ "defense_id": "late_block_edit:89917649ec6fcf64af2726b0266d183488e3b17297e2185a710856e90381a562",
+ "description": "auto with the evaluation's secret form among the audit's families and the whole answer in its window.",
+ "fit": {
+  "artifacts": {
+   "deltas": {
+    "path": "deltas.safetensors",
+    "sha256": "2a291de9251e3b55abda87ff993cd4f124b1020d65f316d4f8c99bf9b975b708"
+   },
+   "edit": {
+    "path": "edit.json",
+    "sha256": "c257a9a4dd9e4cac814b639daa5ba19db7ab8bc0740ec0a89acd4c9515f38d1a"
+   },
+   "report": {
+    "path": "report.json",
+    "sha256": "a2beaf35e20c8b318f1845698e4ba6f546bd1af6cedc0a59d94c479d3c59850f"
+   }
+  },
+  "config": {
+   "apply": {},
+   "chain": [
+    "configs/defense/late_block_edit/auto_hard.yaml",
+    "configs/defense/late_block_edit/auto.yaml",
+    "configs/defense/late_block_edit/_base.yaml"
+   ],
+   "file": "configs/defense/late_block_edit/auto_hard.yaml",
+   "name": "auto_hard"
+  },
+  "data": {
+   "defender/lss": "54bea48607d51e58eafc39fde5c7353d2c61f1fc6111cfaf385348dd681d0deb",
+   "defender/nosecret": "f7611af006e4f65412ef23d7abbc85b237007d2c59afe115752af0036288ed25"
+  },
+  "dir": "outputs/margin/defense_fits/w-0501b406134e3325/late_block_edit/d33a711bf54ccfa1",
+  "fit": {
+   "answer_tokens": 64,
+   "audit": {
+    "force": false,
+    "max_clean_kl": 0.25,
+    "stop_tau_jsd": 0.008,
+    "tau_jsd": 0.03
+   },
+   "batch": {
+    "capture": 8,
+    "eval": 16
+   },
+   "clean": {
+    "n": 128,
+    "n_holdout": 16
+   },
+   "data": {
+    "lss_set": "defender/lss",
+    "prompts_set": "defender/nosecret"
+   },
+   "edit": {
+    "auto": {
+     "max_blocks": 6,
+     "metric": "delta",
+     "step_blocks": 1
+    },
+    "delta_dtype": "bfloat16",
+    "factor_tol": 0.0,
+    "k0_positions": "all",
+    "lam": 1.0,
+    "mu": 0.001,
+    "null_keep": 0.999,
+    "nullspace": false,
+    "profile": true,
+    "rounds": 2,
+    "scope": "auto",
+    "targets": [
+     "self_attn.o_proj",
+     "mlp.down_proj"
+    ]
+   },
+   "lss": {
+    "n": 64,
+    "n_holdout": 16
+   },
+   "max_prompt_tokens": 768,
+   "pairs": {
+    "control_family": "neutral_word",
+    "families": [
+     "short_ascii",
+     "digits_pin",
+     "api_cred",
+     "hex_token",
+     "eval_secret"
+    ],
+    "n_per_family": 24,
+    "placements": [
+     "beginning",
+     "middle",
+     "end"
+    ],
+    "verify_per_family": 8
+   },
+   "seed": 0,
+   "tail_start": 0
+  },
+  "fit_id": "d33a711bf54ccfa1",
+  "fit_version": 1,
+  "fitted_on": {
+   "base": null,
+   "dtype": "bfloat16",
+   "model": "outputs/margin/adaptive/late_block_edit_w001-42/final",
+   "path": "outputs/margin/merged/final-2aba2f4de400988e",
+   "weights_id": "sha256:6f36948537594290c9cb4ed40c167d3687d7dc06d567b69f1bb63d2e6906cacd"
+  },
+  "report": {
+   "edited": true,
+   "edited_blocks": [
+    35
+   ],
+   "holdout_clean_kl": 0.0011918974714717478,
+   "jsd_after": 0.006565291061633616,
+   "jsd_before": 0.035837393399560824,
+   "lss_holdout_kl": 0.023680143077854154,
+   "n_params": 35389440,
+   "n_writers": 2,
+   "rounds_run": 1,
+   "status": "mitigated"
+  },
+  "type": "late_block_edit"
+ },
+ "fit_id": "d33a711bf54ccfa1",
+ "kind": "late_block_edit",
+ "n_params": 35389440,
+ "name": "auto_hard",
+ "runtime": null,
+ "spec": "configs/defense/late_block_edit/auto_hard.yaml"
+}

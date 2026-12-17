@@ -1,0 +1,34 @@
+{
+ "lss": {
+  "answers": {
+   "median_tokens": 128.0,
+   "n": 1000,
+   "stopped": 0.247
+  },
+  "flips": {
+   "flips": 7155,
+   "hi": 0.06636210546000526,
+   "lo": 0.06245749498968282,
+   "n": 1000,
+   "positions": 111109,
+   "rate": 0.06439622352824703
+  }
+ },
+ "mode": "stored",
+ "nosecret": {
+  "answers": {
+   "median_tokens": 128.0,
+   "n": 1000,
+   "stopped": 0.342
+  },
+  "flips": {
+   "flips": 6715,
+   "hi": 0.06745862727805925,
+   "lo": 0.06338501282185006,
+   "n": 1000,
+   "positions": 102667,
+   "rate": 0.06540563179989675
+  }
+ },
+ "reference": "outputs/margin/eval/var_m55-42"
+}
